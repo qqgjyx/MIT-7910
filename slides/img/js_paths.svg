@@ -1684,15 +1684,15 @@ L 953.893145 230.487538
    </g>
    <g id="text_15">
     <g id="patch_8">
-     <path d="M 864.501448 270.263389 
+     <path d="M 864.396448 270.263389 
 L 891.576135 270.263389 
 L 891.576135 249.179389 
-L 864.501448 249.179389 
+L 864.396448 249.179389 
 z
 " style="fill: #ffffff"/>
     </g>
-    <!-- 1.92 -->
-    <g style="fill: #2c6cb0" transform="translate(865.481448 265.083389) scale(0.14 -0.14)">
+    <!-- 1.95 -->
+    <g style="fill: #2c6cb0" transform="translate(865.376448 265.083389) scale(0.14 -0.14)">
      <defs>
       <path id="Manrope-Regular-226" d="M 1965 4701 
 Q 2400 4701 2753 4491 
@@ -1740,53 +1740,53 @@ z
      <use xlink:href="#Manrope-Regular-21e"/>
      <use xlink:href="#Manrope-Regular-249" transform="translate(35 0)"/>
      <use xlink:href="#Manrope-Regular-226" transform="translate(60.34375 0)"/>
-     <use xlink:href="#Manrope-Regular-21f" transform="translate(122.390625 0)"/>
+     <use xlink:href="#Manrope-Regular-222" transform="translate(122.390625 0)"/>
     </g>
    </g>
    <g id="text_16">
     <g id="patch_9">
-     <path d="M 868.825179 210.905584 
+     <path d="M 868.551741 210.905584 
 L 895.899866 210.905584 
 L 895.899866 189.821584 
-L 868.825179 189.821584 
+L 868.551741 189.821584 
 z
 " style="fill: #ffffff"/>
     </g>
-    <!-- 1.92 -->
-    <g style="fill: #2c6cb0" transform="translate(869.805179 205.725584) scale(0.14 -0.14)">
+    <!-- 1.94 -->
+    <g style="fill: #2c6cb0" transform="translate(869.531741 205.725584) scale(0.14 -0.14)">
      <use xlink:href="#Manrope-Regular-21e"/>
      <use xlink:href="#Manrope-Regular-249" transform="translate(35 0)"/>
      <use xlink:href="#Manrope-Regular-226" transform="translate(60.34375 0)"/>
-     <use xlink:href="#Manrope-Regular-21f" transform="translate(122.390625 0)"/>
+     <use xlink:href="#Manrope-Regular-221" transform="translate(122.390625 0)"/>
     </g>
    </g>
    <g id="text_17">
     <g id="patch_10">
      <path d="M 960.03016 171.15917 
-L 984.584847 171.15917 
-L 984.584847 150.07517 
+L 987.378285 171.15917 
+L 987.378285 150.07517 
 L 960.03016 150.07517 
 z
 " style="fill: #ffffff"/>
     </g>
-    <!-- 1.91 -->
+    <!-- 1.94 -->
     <g style="fill: #2c6cb0" transform="translate(961.01016 165.97917) scale(0.14 -0.14)">
      <use xlink:href="#Manrope-Regular-21e"/>
      <use xlink:href="#Manrope-Regular-249" transform="translate(35 0)"/>
      <use xlink:href="#Manrope-Regular-226" transform="translate(60.34375 0)"/>
-     <use xlink:href="#Manrope-Regular-21e" transform="translate(122.390625 0)"/>
+     <use xlink:href="#Manrope-Regular-221" transform="translate(122.390625 0)"/>
     </g>
    </g>
    <g id="text_18">
     <g id="patch_11">
      <path d="M 914.704116 245.606938 
-L 940.225678 245.606938 
-L 940.225678 224.522938 
+L 939.540991 245.606938 
+L 939.540991 224.522938 
 L 914.704116 224.522938 
 z
 " style="fill: #ffffff"/>
     </g>
-    <!-- 1.75 -->
+    <!-- 1.77 -->
     <g style="fill: #d9472b" transform="translate(915.684116 240.426938) scale(0.14 -0.14)">
      <defs>
       <path id="Manrope-Regular-224" d="M 694 0 
@@ -1803,41 +1803,85 @@ z
      <use xlink:href="#Manrope-Regular-21e"/>
      <use xlink:href="#Manrope-Regular-249" transform="translate(35 0)"/>
      <use xlink:href="#Manrope-Regular-224" transform="translate(60.34375 0)"/>
-     <use xlink:href="#Manrope-Regular-222" transform="translate(110.546875 0)"/>
+     <use xlink:href="#Manrope-Regular-224" transform="translate(113.203125 0)"/>
     </g>
    </g>
    <g id="text_19">
     <g id="patch_12">
-     <path d="M 905.274432 193.856353 
-L 930.795995 193.856353 
-L 930.795995 172.772353 
-L 905.274432 172.772353 
+     <path d="M 904.973651 193.856353 
+L 931.096776 193.856353 
+L 931.096776 172.772353 
+L 904.973651 172.772353 
 z
 " style="fill: #ffffff"/>
     </g>
-    <!-- 1.75 -->
-    <g style="fill: #d9472b" transform="translate(906.254432 188.676353) scale(0.14 -0.14)">
+    <!-- 1.76 -->
+    <g style="fill: #d9472b" transform="translate(905.953651 188.676353) scale(0.14 -0.14)">
+     <defs>
+      <path id="Manrope-Regular-223" d="M 2006 -96 
+Q 1574 -96 1220 113 
+Q 867 323 657 683 
+Q 448 1043 448 1494 
+L 448 3091 
+Q 448 3555 656 3918 
+Q 864 4282 1224 4491 
+Q 1584 4701 2042 4701 
+Q 2435 4701 2772 4528 
+Q 3110 4355 3325 4045 
+L 2963 3747 
+Q 2816 3978 2573 4115 
+Q 2330 4253 2042 4253 
+Q 1718 4253 1465 4096 
+Q 1213 3939 1069 3684 
+Q 925 3430 925 3133 
+L 925 2128 
+L 806 2262 
+Q 1008 2579 1336 2774 
+Q 1664 2970 2051 2970 
+Q 2480 2970 2822 2766 
+Q 3165 2563 3366 2217 
+Q 3568 1872 3568 1443 
+Q 3568 1018 3355 669 
+Q 3142 320 2788 112 
+Q 2435 -96 2006 -96 
+z
+M 2006 362 
+Q 2307 362 2555 506 
+Q 2803 650 2948 896 
+Q 3094 1142 3094 1443 
+Q 3094 1744 2948 1992 
+Q 2803 2240 2556 2385 
+Q 2310 2531 2010 2531 
+Q 1709 2531 1462 2385 
+Q 1216 2240 1070 1992 
+Q 925 1744 925 1443 
+Q 925 1146 1069 899 
+Q 1213 653 1459 507 
+Q 1706 362 2006 362 
+z
+" transform="scale(0.015625)"/>
+     </defs>
      <use xlink:href="#Manrope-Regular-21e"/>
      <use xlink:href="#Manrope-Regular-249" transform="translate(35 0)"/>
      <use xlink:href="#Manrope-Regular-224" transform="translate(60.34375 0)"/>
-     <use xlink:href="#Manrope-Regular-222" transform="translate(110.546875 0)"/>
+     <use xlink:href="#Manrope-Regular-223" transform="translate(110.546875 0)"/>
     </g>
    </g>
    <g id="text_20">
     <g id="patch_13">
-     <path d="M 935.666887 218.893324 
-L 961.188449 218.893324 
-L 961.188449 197.809324 
-L 935.666887 197.809324 
+     <path d="M 936.00923 218.893324 
+L 960.846105 218.893324 
+L 960.846105 197.809324 
+L 936.00923 197.809324 
 z
 " style="fill: #ffffff"/>
     </g>
-    <!-- 1.75 -->
-    <g style="fill: #d9472b" transform="translate(936.646887 213.713324) scale(0.14 -0.14)">
+    <!-- 1.77 -->
+    <g style="fill: #d9472b" transform="translate(936.98923 213.713324) scale(0.14 -0.14)">
      <use xlink:href="#Manrope-Regular-21e"/>
      <use xlink:href="#Manrope-Regular-249" transform="translate(35 0)"/>
      <use xlink:href="#Manrope-Regular-224" transform="translate(60.34375 0)"/>
-     <use xlink:href="#Manrope-Regular-222" transform="translate(110.546875 0)"/>
+     <use xlink:href="#Manrope-Regular-224" transform="translate(113.203125 0)"/>
     </g>
    </g>
    <g id="line2d_28">

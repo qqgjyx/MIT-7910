@@ -12,7 +12,7 @@ Each data file names its source. These options rebuild them first, from the proj
                          and band/), any number of data orders; AdamW vs Muon and the floors are means over their pairs
     --js-loss CACHE RUNS data/js_loss.json from the distance cache (ORCD analysis/cache/distance/) and the run logs
                          RUNS/ts10m_main/<run>/metrics.jsonl
-    --js-step CACHE RUNS data/js_step.json from the same distance cache and run logs
+    --js-step CACHE      data/js_step.json from the same distance cache
 """
 import argparse
 import json
@@ -202,20 +202,15 @@ def extract_js_loss(cache, root, tol=0.02):
     (DATA / 'js_loss.json').write_text(json.dumps(out))
 
 
-def extract_js_step(cache, root):
+def extract_js_step(cache):
     """data/js_step.json: JS between two runs at equal step (cache key 's,s', as distance.step_curve) for the pairs of
-    js_pairs, and each run's validation loss at its prediction steps."""
-    out = dict(source=f'{cache} (analysis/cache/distance on ORCD) and the validation losses in {root}', pairs={},
-               val_loss={})
+    js_pairs."""
+    out = dict(source=f'{cache} (analysis/cache/distance on ORCD)', pairs={})
     for g, pairs in js_pairs().items():
         for a, b in pairs:
             d = json.loads((Path(cache) / f'ts10m_main-{a}__ts10m_main-{b}.json').read_text())['d']
             steps = sorted(int(s) for s, t in (k.split(',') for k in d) if s == t)
             out['pairs'].setdefault(g, []).append(dict(step=steps, js=[round(d[f'{s},{s}'][0], 5) for s in steps]))
-            for run in (a, b):
-                r = [x for x in map(json.loads, (Path(root) / 'ts10m_main' / run / 'metrics.jsonl').open())
-                     if x['kind'] == 'eval' and x['step'] in steps]
-                out['val_loss'][run] = dict(step=[x['step'] for x in r], val=[round(x['val_loss'], 5) for x in r])
     (DATA / 'js_step.json').write_text(json.dumps(out))
 
 
@@ -535,8 +530,8 @@ def fig_paths_loss():
 def fig_js_paths():
     """Talk (Overleaf slides.tex), frame 2, three equal panels: JS at equal step and at equal training loss (as
     fig_paths_loss), means over the pairs, on one y scale, with the group legend once above them; the densMAP, legend in
-    its empty corner, with each run's validation loss next to its step-1000 dot."""
-    runs, val = load('densmap.json')['runs'], load('js_step.json')['val_loss']
+    its empty corner, with each run's training loss there (as checkpoint Fig. 1a) next to its step-1000 dot."""
+    runs = load('densmap.json')['runs']
     fig = plt.figure(figsize=(14.1, 4.5))
     x0, w, gap, b, h = 0.076, 0.285, 0.035, 0.16, 0.725  # left margin, panel width, gap, bottom, height
     ax = fig.add_axes((x0, b, w, h))
@@ -566,9 +561,9 @@ def fig_js_paths():
     cx.set_aspect('equal', 'datalim')
     cx.axis('off')
     side = {'adamw_d0': 210, 'adamw_d1': 180, 'adamw_d2': 30, 'muon_d0': 0, 'muon_d1': 75, 'muon_d2': 270}
-    for r, t in runs.items():  # each run's validation loss next to its step-1000 dot, on the side read off the render
+    for r, t in runs.items():  # each run's training loss next to its step-1000 dot, on the side read off the render
         u = np.array([np.cos(np.radians(side[r.split('/')[1]])), np.sin(np.radians(side[r.split('/')[1]]))])
-        v = val[r.split('/')[1]]['val'][val[r.split('/')[1]]['step'].index(1000)]
+        v = t['loss'][t['steps'].index(1000)]
         cx.annotate(f'{v:.2f}', t['xy'][t['steps'].index(1000)], xytext=9 * u, textcoords='offset points', fontsize=14,
                     ha=('right', 'center', 'left')[int(u[0] > -0.3) + int(u[0] > 0.3)],
                     va=('top', 'center', 'bottom')[int(u[1] > -0.3) + int(u[1] > 0.3)],
@@ -648,7 +643,7 @@ if __name__ == '__main__':
     ap.add_argument('--metrics')
     ap.add_argument('--level-paths', nargs='+')
     ap.add_argument('--js-loss', nargs=2, metavar=('CACHE', 'RUNS'))
-    ap.add_argument('--js-step', nargs=2, metavar=('CACHE', 'RUNS'))
+    ap.add_argument('--js-step', metavar='CACHE')
     args = ap.parse_args()
     if args.runs:
         extract_runs(args.runs)
@@ -659,7 +654,7 @@ if __name__ == '__main__':
     if args.js_loss:
         extract_js_loss(*args.js_loss)
     if args.js_step:
-        extract_js_step(*args.js_step)
+        extract_js_step(args.js_step)
     for f in (fig_speed, fig_metrics, fig_smoothed, fig_power, fig_cost, fig_paths, fig_level_paths,  # both decks
               fig_metrics_short, fig_smoothed_short, fig_cost_curves, fig_paths_loss, fig_landscape,  # the new deck only
               fig_js_paths):  # the talk
