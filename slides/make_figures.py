@@ -12,6 +12,7 @@ Each data file names its source. These options rebuild them first, from the proj
                          and band/), any number of data orders; AdamW vs Muon and the floors are means over their pairs
     --js-loss CACHE RUNS data/js_loss.json from the distance cache (ORCD analysis/cache/distance/) and the run logs
                          RUNS/ts10m_main/<run>/metrics.jsonl
+    --js-step CACHE RUNS data/js_step.json from the same distance cache and run logs
 """
 import argparse
 import json
@@ -174,18 +175,22 @@ def extract_level_paths(dirs):
     (DATA / 'level_paths.json').write_text(json.dumps(dict(source=[str(d) for d in dirs], levels=out), indent=1))
 
 
+def js_pairs():
+    """AdamW vs Muon on the same data order and every pair of data orders of one optimizer (ts10m_main, orders 0-4)."""
+    groups = {'adamw-muon': [(f'adamw_d{d}', f'muon_d{d}') for d in ORDERS]}
+    return groups | {o: list(combinations([f'{o}_d{d}' for d in ORDERS], 2)) for o in ('adamw', 'muon')}
+
+
 def extract_js_loss(cache, root, tol=0.02):
     """data/js_loss.json: JS between two runs at equal training loss, as distance.loss_curve (checkpoint Fig. 1c), for
-    AdamW vs Muon on the same data order and every pair of data orders of one optimizer (ts10m_main, orders 0-4)."""
+    the pairs of js_pairs."""
     def loss_points(run, steps):
         r = [x for x in map(json.loads, (Path(root) / 'ts10m_main' / run / 'metrics.jsonl').open())
              if x['kind'] == 'eval' and x['step'] in steps]
         return np.array([x['step'] for x in r]), np.minimum.accumulate([x['train_loss'] for x in r])
 
     out = dict(source=f'{cache} (analysis/cache/distance on ORCD) and the training losses in {root}', pairs={})
-    groups = {'adamw-muon': [(f'adamw_d{d}', f'muon_d{d}') for d in ORDERS]}
-    groups |= {o: list(combinations([f'{o}_d{d}' for d in ORDERS], 2)) for o in ('adamw', 'muon')}
-    for g, pairs in groups.items():
+    for g, pairs in js_pairs().items():
         for a, b in pairs:
             d = json.loads((Path(cache) / f'ts10m_main-{a}__ts10m_main-{b}.json').read_text())['d']
             steps = {int(k.split(',')[0]) for k in d if len(set(k.split(','))) == 1}  # the prediction steps
@@ -195,6 +200,23 @@ def extract_js_loss(cache, root, tol=0.02):
             js = [d[f'{s},{t}'][0] for s, t in zip(sa[ok], sb[j[ok]])]
             out['pairs'].setdefault(g, []).append(dict(loss=la[ok].round(5).tolist(), js=np.round(js, 5).tolist()))
     (DATA / 'js_loss.json').write_text(json.dumps(out))
+
+
+def extract_js_step(cache, root):
+    """data/js_step.json: JS between two runs at equal step (cache key 's,s', as distance.step_curve) for the pairs of
+    js_pairs, and each run's validation loss at its prediction steps."""
+    out = dict(source=f'{cache} (analysis/cache/distance on ORCD) and the validation losses in {root}', pairs={},
+               val_loss={})
+    for g, pairs in js_pairs().items():
+        for a, b in pairs:
+            d = json.loads((Path(cache) / f'ts10m_main-{a}__ts10m_main-{b}.json').read_text())['d']
+            steps = sorted(int(s) for s, t in (k.split(',') for k in d) if s == t)
+            out['pairs'].setdefault(g, []).append(dict(step=steps, js=[round(d[f'{s},{s}'][0], 5) for s in steps]))
+            for run in (a, b):
+                r = [x for x in map(json.loads, (Path(root) / 'ts10m_main' / run / 'metrics.jsonl').open())
+                     if x['kind'] == 'eval' and x['step'] in steps]
+                out['val_loss'][run] = dict(step=[x['step'] for x in r], val=[round(x['val_loss'], 5) for x in r])
+    (DATA / 'js_step.json').write_text(json.dumps(out))
 
 
 # ---------------------------------------------------------------- figures
@@ -472,6 +494,27 @@ def fig_paths():
     save(fig, 'paths.svg')
 
 
+JS_LINES = (('adamw-muon', INK, 'AdamW vs Muon'), ('adamw', ADAMW, 'two AdamW runs'), ('muon', MUON, 'two Muon runs'))
+
+
+def js_loss_panel(bx, pairs, ticks=(4, 3, 2.5, 2, 1.75, 1.5, 1.4)):
+    """JS at equal training loss, mean over each group's pairs, on an axis even in log(L - 1) from 4 down to the lowest
+    loss every pair reaches; returns that loss and the lines' last values."""
+    lo = max(min(p['loss']) for ps in pairs.values() for p in ps)  # the lowest loss every pair reaches
+    grid = 1 + np.exp(np.linspace(np.log(3), np.log(lo - 1), 200))  # 4 down to lo, even in log(L - 1)
+    ends = []
+    for g, c, _ in JS_LINES:
+        m = np.mean([np.interp(grid, p['loss'][::-1], p['js'][::-1]) for p in pairs[g]], axis=0)
+        bx.plot(grid, m, color=c, lw=2.8 if g == 'adamw-muon' else 2)
+        ends.append(m[-1])
+    bx.set_xscale('function', functions=(lambda x: np.log(np.maximum(x - 1, 1e-9)), lambda y: np.exp(y) + 1))
+    bx.set_xlim(4, lo)
+    bx.set_xticks(ticks, [f'{t:g}' for t in ticks])
+    bx.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    bx.set(ylim=(0, 0.15), xlabel='training loss')
+    return lo, ends
+
+
 def fig_paths_loss():
     """New deck, slide 6: the densMAP and JS at equal training loss (checkpoint Fig. 1a and c), means over the pairs."""
     pairs = load('js_loss.json')['pairs']
@@ -482,23 +525,61 @@ def fig_paths_loss():
     ax.set_aspect('equal', 'datalim')
     ax.axis('off')
     bx = fig.add_axes((0.53, 0.15, 0.26, 0.8))
-    lo = max(min(p['loss']) for ps in pairs.values() for p in ps)  # the lowest loss every pair reaches
-    grid = 1 + np.exp(np.linspace(np.log(3), np.log(lo - 1), 200))  # 4 down to lo, even in log(L - 1)
-    lines = (('adamw-muon', INK, 'AdamW vs Muon'), ('adamw', ADAMW, 'two AdamW runs'), ('muon', MUON, 'two Muon runs'))
-    ends = []
-    for g, c, _ in lines:
-        m = np.mean([np.interp(grid, p['loss'][::-1], p['js'][::-1]) for p in pairs[g]], axis=0)
-        bx.plot(grid, m, color=c, lw=2.8 if g == 'adamw-muon' else 2)
-        ends.append(m[-1])
-    bx.set_xscale('function', functions=(lambda x: np.log(np.maximum(x - 1, 1e-9)), lambda y: np.exp(y) + 1))
-    bx.set_xlim(4, lo)
-    label_right(bx, 1 + (lo - 1) * 0.92, ends, [f'{t} ({len(pairs[g])} pairs)' for g, _, t in lines], 0.011,
-                [c for _, c, _ in lines], fontsize=15)
-    ticks = [4, 3, 2.5, 2, 1.75, 1.5, 1.4]
-    bx.set_xticks(ticks, [f'{t:g}' for t in ticks])
-    bx.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
-    bx.set(ylim=(0, 0.15), xlabel='training loss', ylabel='distance between predictions (bits)')
+    lo, ends = js_loss_panel(bx, pairs)
+    label_right(bx, 1 + (lo - 1) * 0.92, ends, [f'{t} ({len(pairs[g])} pairs)' for g, _, t in JS_LINES], 0.011,
+                [c for _, c, _ in JS_LINES], fontsize=15)
+    bx.set_ylabel('distance between predictions (bits)')
     save(fig, 'paths_loss.svg')
+
+
+def fig_js():
+    """Talk (Overleaf slides.tex), frame 2, left: JS at equal training loss (as fig_paths_loss) and at equal step, means
+    over the pairs, on one y scale; the group labels once, on the right."""
+    fig, (ax, bx) = figure(900, 400, ncols=2, sharey=True, gridspec_kw=dict(wspace=0.1))
+    js_loss_panel(ax, load('js_loss.json')['pairs'], ticks=(4, 3, 2, 1.5))
+    pairs = load('js_step.json')['pairs']
+    steps = sorted(set.intersection(*(set(p['step']) for ps in pairs.values() for p in ps)))
+    ends = []
+    for g, c, _ in JS_LINES:
+        m = np.mean([np.array(p['js'])[np.isin(p['step'], steps)] for p in pairs[g]], axis=0)
+        bx.plot(steps, m, color=c, lw=2.8 if g == 'adamw-muon' else 2)
+        ends.append(m[-1])
+    bx.set_xlim(0, 10000)
+    label_right(bx, 10500, ends, [f'{t} ({len(pairs[g])} pairs)' for g, _, t in JS_LINES], 0.014,
+                [c for _, c, _ in JS_LINES], fontsize=15)
+    bx.set_xticks([0, 5000, 10000], ['0', '5,000', '10,000'])
+    bx.set_xlabel('training step')
+    ax.set_yticks([0, 0.05, 0.1, 0.15], ['0.00', '0.05', '0.10', '0.15'])
+    ax.set_ylabel('distance between\npredictions (bits)')
+    fig.subplots_adjust(left=0.13, right=0.69, bottom=0.185, top=0.97)
+    save(fig, 'js.svg')
+
+
+def fig_densmap():
+    """Talk (Overleaf slides.tex), frame 2, right: the densMAP alone; next to each marked step in the legend, AdamW's
+    and Muon's validation loss there (mean of the data orders shown)."""
+    runs, val = load('densmap.json')['runs'], load('js_step.json')['val_loss']
+    fig = plt.figure(figsize=(6.3, 4.4))
+    ax = fig.add_axes((0.14, 0.0, 0.86, 1.0))  # the paths to the right, the legend in the free corner on the left
+    key, labels = map_panel(ax, runs)
+    steps = (250, 1000, 10000)
+    key.insert(2, matplotlib.lines.Line2D([], [], ls=''))  # an empty row for the numbers' header
+    labels[2:] = [' '] + [f'step {s:,}' if s > 1000 else f'step {s}' for s in steps]
+    leg = ax.legend(key, labels, loc='lower left', bbox_to_anchor=(0, 0), bbox_transform=fig.transFigure,
+                    frameon=False, fontsize=14, handlelength=1.6, labelcolor=TEXT)
+    ax.set_aspect('equal', 'datalim')
+    ax.axis('off')
+    fig.canvas.draw()
+    box = [t.get_window_extent().transformed(fig.transFigure.inverted()) for t in leg.get_texts()]
+    x = max(b.x1 for b in box[3:]) + 0.03
+    for b, s in zip(box[3:], steps):
+        for k, (o, c) in enumerate((('adamw', ADAMW), ('muon', MUON))):
+            v = np.mean([val[r.split('/')[1]]['val'][val[r.split('/')[1]]['step'].index(s)]
+                         for r, t in runs.items() if t['optimizer'] == o])
+            t = fig.text(x + 0.1 * k, (b.y0 + b.y1) / 2, f'{v:.2f}', va='center', fontsize=14, color=c)
+    right = t.get_window_extent().transformed(fig.transFigure.inverted()).x1
+    fig.text(right, (box[2].y0 + box[2].y1) / 2, 'validation loss', ha='right', va='center', fontsize=14, color=TEXT)
+    save(fig, 'densmap.svg')
 
 
 def pair_label(lv, g, name, key, what):
@@ -573,6 +654,7 @@ if __name__ == '__main__':
     ap.add_argument('--metrics')
     ap.add_argument('--level-paths', nargs='+')
     ap.add_argument('--js-loss', nargs=2, metavar=('CACHE', 'RUNS'))
+    ap.add_argument('--js-step', nargs=2, metavar=('CACHE', 'RUNS'))
     args = ap.parse_args()
     if args.runs:
         extract_runs(args.runs)
@@ -582,6 +664,9 @@ if __name__ == '__main__':
         extract_level_paths(args.level_paths)
     if args.js_loss:
         extract_js_loss(*args.js_loss)
+    if args.js_step:
+        extract_js_step(*args.js_step)
     for f in (fig_speed, fig_metrics, fig_smoothed, fig_power, fig_cost, fig_paths, fig_level_paths,  # both decks
-              fig_metrics_short, fig_smoothed_short, fig_cost_curves, fig_paths_loss, fig_landscape):  # the new deck only
+              fig_metrics_short, fig_smoothed_short, fig_cost_curves, fig_paths_loss, fig_landscape,  # the new deck only
+              fig_js, fig_densmap):  # the talk
         f()
