@@ -535,8 +535,7 @@ def fig_paths_loss():
 def fig_js_paths():
     """Talk (Overleaf slides.tex), frame 2, three equal panels: JS at equal step and at equal training loss (as
     fig_paths_loss), means over the pairs, on one y scale, with the group legend once above them; the densMAP, legend in
-    its empty corner, with each optimizer's validation loss (mean of the orders shown) next to one of its points at
-    each marked step."""
+    its empty corner, with each run's validation loss next to its step-1000 dot."""
     runs, val = load('densmap.json')['runs'], load('js_step.json')['val_loss']
     fig = plt.figure(figsize=(14.1, 4.5))
     x0, w, gap, b, h = 0.076, 0.285, 0.035, 0.16, 0.725  # left margin, panel width, gap, bottom, height
@@ -566,20 +565,14 @@ def fig_js_paths():
     cx.set_xlim(lo[0] - 0.02 * (hi - lo)[0], hi[0] + 0.12 * (hi - lo)[0])  # room for the labels on the right
     cx.set_aspect('equal', 'datalim')
     cx.axis('off')
-    place = {  # (optimizer, step): the order whose point is labelled, offset (points), alignment, leader
-        ('adamw', 250): ('d0', (0, 6), 'center', 'bottom', False),
-        ('muon', 250): ('d1', (0, -6), 'center', 'top', False),
-        ('adamw', 1000): ('d2', (3, 5), 'left', 'bottom', False),
-        ('muon', 1000): ('d2', (20, -2), 'left', 'center', True),
-        ('adamw', 10000): ('d0', (26, 9), 'left', 'center', True),
-        ('muon', 10000): ('d0', (26, -9), 'left', 'center', True)}
-    for (o, s), (d, off, ha, va, leader) in place.items():
-        r, c = runs[f'ts10m_main/{o}_{d}'], ADAMW if o == 'adamw' else MUON
-        v = np.mean([val[k.split('/')[1]]['val'][val[k.split('/')[1]]['step'].index(s)]
-                     for k, t in runs.items() if t['optimizer'] == o])
-        cx.annotate(f'{v:.2f}', r['xy'][r['steps'].index(s)], xytext=off, textcoords='offset points', ha=ha, va=va,
-                    fontsize=14, color=c, arrowprops=dict(arrowstyle='-', color=c, lw=0.8, shrinkA=2, shrinkB=5)
-                    if leader else None)
+    side = {'adamw_d0': 210, 'adamw_d1': 180, 'adamw_d2': 30, 'muon_d0': 0, 'muon_d1': 75, 'muon_d2': 270}
+    for r, t in runs.items():  # each run's validation loss next to its step-1000 dot, on the side read off the render
+        u = np.array([np.cos(np.radians(side[r.split('/')[1]])), np.sin(np.radians(side[r.split('/')[1]]))])
+        v = val[r.split('/')[1]]['val'][val[r.split('/')[1]]['step'].index(1000)]
+        cx.annotate(f'{v:.2f}', t['xy'][t['steps'].index(1000)], xytext=9 * u, textcoords='offset points', fontsize=14,
+                    ha=('right', 'center', 'left')[int(u[0] > -0.3) + int(u[0] > 0.3)],
+                    va=('top', 'center', 'bottom')[int(u[1] > -0.3) + int(u[1] > 0.3)],
+                    color=ADAMW if t['optimizer'] == 'adamw' else MUON, bbox=dict(fc='white', ec='none', pad=1))
     save(fig, 'js_paths.svg')
 
 
