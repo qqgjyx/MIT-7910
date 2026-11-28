@@ -532,54 +532,55 @@ def fig_paths_loss():
     save(fig, 'paths_loss.svg')
 
 
-def fig_js():
-    """Talk (Overleaf slides.tex), frame 2, left: JS at equal training loss (as fig_paths_loss) and at equal step, means
-    over the pairs, on one y scale; the group labels once, on the right."""
-    fig, (ax, bx) = figure(900, 400, ncols=2, sharey=True, gridspec_kw=dict(wspace=0.1))
-    js_loss_panel(ax, load('js_loss.json')['pairs'], ticks=(4, 3, 2, 1.5))
+def fig_js_paths():
+    """Talk (Overleaf slides.tex), frame 2, three equal panels: JS at equal step and at equal training loss (as
+    fig_paths_loss), means over the pairs, on one y scale, with the group legend once above them; the densMAP, legend in
+    its empty corner, with each optimizer's validation loss (mean of the orders shown) next to one of its points at
+    each marked step."""
+    runs, val = load('densmap.json')['runs'], load('js_step.json')['val_loss']
+    fig = plt.figure(figsize=(14.1, 4.5))
+    x0, w, gap, b, h = 0.076, 0.285, 0.035, 0.16, 0.725  # left margin, panel width, gap, bottom, height
+    ax = fig.add_axes((x0, b, w, h))
+    bx = fig.add_axes((x0 + w + gap, b, w, h), sharey=ax)
+    cx = fig.add_axes((1 - w - 0.005, 0, w, 1))
     pairs = load('js_step.json')['pairs']
     steps = sorted(set.intersection(*(set(p['step']) for ps in pairs.values() for p in ps)))
-    ends = []
-    for g, c, _ in JS_LINES:
+    for g, c, t in JS_LINES:
         m = np.mean([np.array(p['js'])[np.isin(p['step'], steps)] for p in pairs[g]], axis=0)
-        bx.plot(steps, m, color=c, lw=2.8 if g == 'adamw-muon' else 2)
-        ends.append(m[-1])
-    bx.set_xlim(0, 10000)
-    label_right(bx, 10500, ends, [f'{t} ({len(pairs[g])} pairs)' for g, _, t in JS_LINES], 0.014,
-                [c for _, c, _ in JS_LINES], fontsize=15)
-    bx.set_xticks([0, 5000, 10000], ['0', '5,000', '10,000'])
-    bx.set_xlabel('training step')
+        ax.plot(steps, m, color=c, lw=2.8 if g == 'adamw-muon' else 2, label=f'{t} ({len(pairs[g])} pairs)')
+    ax.set_xlim(0, 10000)
+    ax.set_xticks([0, 5000, 10000], ['0', '5,000', '10,000'])
+    ax.set_xlabel('training step')
     ax.set_yticks([0, 0.05, 0.1, 0.15], ['0.00', '0.05', '0.10', '0.15'])
     ax.set_ylabel('distance between\npredictions (bits)')
-    fig.subplots_adjust(left=0.13, right=0.69, bottom=0.185, top=0.97)
-    save(fig, 'js.svg')
-
-
-def fig_densmap():
-    """Talk (Overleaf slides.tex), frame 2, right: the densMAP alone; next to each marked step in the legend, AdamW's
-    and Muon's validation loss there (mean of the data orders shown)."""
-    runs, val = load('densmap.json')['runs'], load('js_step.json')['val_loss']
-    fig = plt.figure(figsize=(6.3, 4.4))
-    ax = fig.add_axes((0.14, 0.0, 0.86, 1.0))  # the paths to the right, the legend in the free corner on the left
-    key, labels = map_panel(ax, runs)
-    steps = (250, 1000, 10000)
-    key.insert(2, matplotlib.lines.Line2D([], [], ls=''))  # an empty row for the numbers' header
-    labels[2:] = [' '] + [f'step {s:,}' if s > 1000 else f'step {s}' for s in steps]
-    leg = ax.legend(key, labels, loc='lower left', bbox_to_anchor=(0, 0), bbox_transform=fig.transFigure,
-                    frameon=False, fontsize=14, handlelength=1.6, labelcolor=TEXT)
-    ax.set_aspect('equal', 'datalim')
-    ax.axis('off')
-    fig.canvas.draw()
-    box = [t.get_window_extent().transformed(fig.transFigure.inverted()) for t in leg.get_texts()]
-    x = max(b.x1 for b in box[3:]) + 0.03
-    for b, s in zip(box[3:], steps):
-        for k, (o, c) in enumerate((('adamw', ADAMW), ('muon', MUON))):
-            v = np.mean([val[r.split('/')[1]]['val'][val[r.split('/')[1]]['step'].index(s)]
-                         for r, t in runs.items() if t['optimizer'] == o])
-            t = fig.text(x + 0.1 * k, (b.y0 + b.y1) / 2, f'{v:.2f}', va='center', fontsize=14, color=c)
-    right = t.get_window_extent().transformed(fig.transFigure.inverted()).x1
-    fig.text(right, (box[2].y0 + box[2].y1) / 2, 'validation loss', ha='right', va='center', fontsize=14, color=TEXT)
-    save(fig, 'densmap.svg')
+    js_loss_panel(bx, load('js_loss.json')['pairs'], ticks=(4, 3, 2, 1.5))
+    bx.tick_params(labelleft=False)
+    fig.legend(*ax.get_legend_handles_labels(), loc='upper center', bbox_to_anchor=(x0 + w + gap / 2, 1.0), ncol=3,
+               frameon=False, fontsize=15, handlelength=1.5, columnspacing=1.2, labelcolor='linecolor')
+    key, labels = map_panel(cx, runs)
+    labels[3] = 'step 1000'
+    cx.legend(key, labels, loc='upper right', frameon=False, fontsize=14, handlelength=1.6, labelcolor=TEXT,
+              borderaxespad=0.2)
+    xy = np.concatenate([t['xy'] for t in runs.values()])
+    lo, hi = xy.min(0), xy.max(0)
+    cx.set_xlim(lo[0] - 0.02 * (hi - lo)[0], hi[0] + 0.12 * (hi - lo)[0])  # room for the labels on the right
+    cx.set_aspect('equal', 'datalim')
+    cx.axis('off')
+    place = {  # (optimizer, step): the order whose point is labelled, offset (points), alignment, leader
+        ('adamw', 250): ('d0', (0, 6), 'center', 'bottom', False),
+        ('muon', 250): ('d1', (0, -6), 'center', 'top', False),
+        ('adamw', 1000): ('d2', (3, 5), 'left', 'bottom', False),
+        ('muon', 1000): ('d2', (20, -2), 'left', 'center', True),
+        ('adamw', 10000): ('d0', (26, 9), 'left', 'center', True),
+        ('muon', 10000): ('d0', (26, -9), 'left', 'center', True)}
+    for (o, s), (d, off, ha, va, leader) in place.items():
+        r, c = runs[f'ts10m_main/{o}_{d}'], ADAMW if o == 'adamw' else MUON
+        v = np.mean([val[k.split('/')[1]]['val'][val[k.split('/')[1]]['step'].index(s)]
+                     for k, t in runs.items() if t['optimizer'] == o])
+        cx.annotate(f'{v:.2f}', r['xy'][r['steps'].index(s)], xytext=off, textcoords='offset points', ha=ha, va=va,
+                    fontsize=14, color=c, arrowprops=dict(arrowstyle='-', color=c, lw=0.8, shrinkA=2, shrinkB=5)
+                    if leader else None)
+    save(fig, 'js_paths.svg')
 
 
 def pair_label(lv, g, name, key, what):
@@ -668,5 +669,5 @@ if __name__ == '__main__':
         extract_js_step(*args.js_step)
     for f in (fig_speed, fig_metrics, fig_smoothed, fig_power, fig_cost, fig_paths, fig_level_paths,  # both decks
               fig_metrics_short, fig_smoothed_short, fig_cost_curves, fig_paths_loss, fig_landscape,  # the new deck only
-              fig_js, fig_densmap):  # the talk
+              fig_js_paths):  # the talk
         f()
