@@ -28,7 +28,8 @@
 \textbf{Answer.} At every loss level from 3\% to 100\% of AdamW's training, AdamW and Muon (same initialization,
 same data order) are farther apart than two runs of one optimizer that differ only in data order. We call the latter
 pair the \emph{floor}: it shows how far apart runs land by chance. From 3\% to 75\% (no paths were run at 100\%), AdamW and
-Muon are joined by a constant-loss path; all paths and level-set walks stay within 0.05 nats of the level. Values are
+Muon are joined by a constant-loss path; all walks and all paths stay within 0.05 nats of the level, except two AdamW-floor
+paths at 75\% (orders 0--2 and 1--3: 0.054). Values are
 means over the pairs of each group, as in the figures: all 25 pairs for the straight line and the walks (5 AdamW--Muon
 pairs, one per data order, and 10 pairs per floor); for the paths, the pairs finished so far (2--5 AdamW--Muon pairs and 1--10 per floor, depending on the level).
 \begin{itemize}\setlength{\itemsep}{0pt}
@@ -50,7 +51,7 @@ detour exceeds every floor pair's (\cref{fig:walks}); later, most walks stop sho
 fraction of AdamW's training (no paths were run at 100\%). Each line is the mean over a group's
 pairs (n in the legend); the new pairs' paths are still running, so n varies by level. Blue: AdamW vs Muon, same data order. Grey: the floor, two data orders of one optimizer. (a) Path length in weights over the straight-line
 distance, minus 1 (log scale). (b) Gap: the largest held-out deviation of the loss from its target along the path;
-dotted: $\tau = 0.05$, which every path meets. (c) Path length, in the units of $\|\theta_A - \theta_B\|_2$.}
+dotted: $\tau = 0.05$, which every path meets except two AdamW-floor paths at 75\% (0.054; open marker). (c) Path length, in the units of $\|\theta_A - \theta_B\|_2$.}
 \label{fig:paths}
 \end{figure}
 
@@ -76,7 +77,8 @@ the level, one 2500-step continuation of the string method without the pull foll
 level where the path bends). Every step uses fresh training sequences. The optimization aims to stay within 0.02 nats. Then the loss on 512
 held-out sequences is checked at 9 points per segment: a segment off by more than 0.02 nats gets a midpoint and the
 optimization resumes (at most 4 rounds, so a path can end with more than $N$ points). A path is \emph{valid} if it
-stays within $\tau = 0.05$ nats of its target; all are. \emph{Detour:} path
+stays within $\tau = 0.05$ nats of its target; all are, except two AdamW-floor paths at 75\% (orders 0--2 and
+1--3: 0.054). \emph{Detour:} path
 length$/\|\theta_A - \theta_B\| - 1$. \emph{Level-set walk:} from $\theta_A$, each step heads towards $\theta_B$ with
 its component along the loss gradient removed, then is corrected back to within 0.01 nats of the level on fresh
 sequences.
