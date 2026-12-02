@@ -13,6 +13,7 @@ Each data file names its source. These options rebuild them first, from the proj
     --js-loss CACHE RUNS data/js_loss.json from the distance cache (ORCD analysis/cache/distance/) and the run logs
                          RUNS/ts10m_main/<run>/metrics.jsonl
     --js-step CACHE      data/js_step.json from the same distance cache
+    --paper DIR          instead of the slide figures, the paper's versions as DIR/p_<name>.pdf (overleaf_DampMuon/images)
 """
 import argparse
 import json
@@ -31,6 +32,7 @@ DATA, IMG = HERE / 'data', HERE / 'img'
 INK, TEXT, MUTE, AXIS, HAIR = '#1c1c1c', '#262626', '#8b8b87', '#b9b9b4', '#e7e7e3'
 ADAMW, MUON, SMUON = '#2c6cb0', '#d9472b', '#1d9a7a'  # one colour per optimizer on every slide
 ORDERS = range(5)
+SCALE, PAPER = 1.0, None  # paper mode (paper()): the canvas shrinks by SCALE at unchanged text, saved as PDF in PAPER
 
 for f in sorted((HERE / 'fonts').glob('*.ttf')):
     font_manager.fontManager.addfont(f)
@@ -44,14 +46,19 @@ plt.rcParams.update({
 
 def figure(w, h, **kw):
     """A figure of w x h pixels on the 1600 x 900 slide (100 px per inch, so 1 pt of text is 1.39 px)."""
-    return plt.subplots(figsize=(w / 100, h / 100), **kw)
+    return plt.subplots(figsize=(w / 100 * SCALE, h / 100 * SCALE), **kw)
 
 
 def save(fig, name):
-    IMG.mkdir(exist_ok=True)
-    fig.savefig(IMG / name, transparent=True, metadata={'Date': None})
+    if PAPER:
+        f = PAPER / f'p_{Path(name).stem}.pdf'
+        fig.savefig(f, bbox_inches='tight', pad_inches=0.03, metadata={'CreationDate': None})  # text past the edge
+    else:
+        IMG.mkdir(exist_ok=True)
+        f = IMG / name
+        fig.savefig(f, transparent=True, metadata={'Date': None})
     plt.close(fig)
-    print('wrote', IMG / name)
+    print('wrote', f)
 
 
 def load(name):
@@ -272,7 +279,7 @@ def ratio_plot(rows, series, name, xlim=(0.3, 3.6), h=560, w=1392, rect=(0.255, 
     cols = [s for s, _ in series] + ['muon']
     colors = dict(series) | {'muon': MUON}
     names = {'adamw': 'AdamW', 'muon': 'Muon', 'smuon': 'Smoothed\nMuon'}
-    fig = plt.figure(figsize=(w / 100, h / 100))
+    fig = plt.figure(figsize=(w / 100 * SCALE, h / 100 * SCALE))
     ax = fig.add_axes(rect)
     at = matplotlib.transforms.blended_transform_factory(fig.transFigure, ax.transData)
     colx = [colx0 + dcol * k for k in range(len(cols))]
@@ -347,6 +354,19 @@ def fig_smoothed_short():
                                                                  ROWS['update_align'][1])]
     ratio_plot(rows, [('adamw', ADAMW), ('smuon', SMUON)], 'smoothed_short.svg', xlim=(0.6, 1.7), h=330, w=1200,
                rect=(0.29, 0.27, 0.42, 0.45), colx0=0.79, dcol=0.1)
+
+
+def fig_metrics_all():
+    """Paper: AdamW and smoothed Muon over Muon, steps to AdamW's final loss and every metric of slide 2 (fig_smoothed
+    with the singular-value spread and the accuracy)."""
+    v, r = load('metrics.json')['values'], load('runs.json')
+    steps = r['steps_to_adamw_mean']
+    speed = {o: [steps[n]] for o, n in (('adamw', 'AdamW'), ('muon', 'Muon'), ('smuon', 'Smoothed Muon'))}
+    rows = [('Steps to AdamW\'s final loss', speed, '{:,.0f}'), None]
+    rows += [(ROWS[k][0], v[k], ROWS[k][1]) if k else None for k in
+             ('update_align', None, 'stable_rank', 'spectral', 'sv_spread', None, 'lambda_max', 'hess_trace', None,
+              'mlp_active', None, 'acc')]
+    ratio_plot(rows, [('adamw', ADAMW), ('smuon', SMUON)], 'metrics_all.svg', h=700)
 
 
 def fig_power():
@@ -532,7 +552,7 @@ def fig_js_paths():
     fig_paths_loss), means over the pairs, on one y scale, with the group legend once above them; the densMAP, legend in
     its empty corner, with each run's training loss there (as checkpoint Fig. 1a) next to its step-1000 dot."""
     runs = load('densmap.json')['runs']
-    fig = plt.figure(figsize=(14.1, 4.5))
+    fig = plt.figure(figsize=(14.1 * SCALE, 4.5 * SCALE))
     x0, w, gap, b, h = 0.076, 0.285, 0.035, 0.16, 0.725  # left margin, panel width, gap, bottom, height
     ax = fig.add_axes((x0, b, w, h))
     bx = fig.add_axes((x0 + w + gap, b, w, h), sharey=ax)
@@ -637,6 +657,18 @@ def fig_landscape():
     save(fig, 'landscape.svg')
 
 
+def paper(out):
+    """The paper's figures, out/p_<name>.pdf: each talk figure on its canvas shrunk by k at unchanged text, so that at
+    the paper's width (column 3.25 in, page 6.75 in) the text prints at about 8 pt."""
+    global SCALE, PAPER
+    PAPER = Path(out)
+    plt.rcParams['pdf.fonttype'] = 42  # TrueType, not Type 3
+    for f, k in ((fig_speed, 0.92), (fig_power, 0.61), (fig_metrics_all, 0.86), (fig_js_paths, 0.9),
+                 (fig_landscape, 0.86), (fig_cost_curves, 0.86)):
+        SCALE = k
+        f()
+
+
 if __name__ == '__main__':
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--runs')
@@ -644,6 +676,7 @@ if __name__ == '__main__':
     ap.add_argument('--level-paths', nargs='+')
     ap.add_argument('--js-loss', nargs=2, metavar=('CACHE', 'RUNS'))
     ap.add_argument('--js-step', metavar='CACHE')
+    ap.add_argument('--paper', metavar='DIR')
     args = ap.parse_args()
     if args.runs:
         extract_runs(args.runs)
@@ -655,6 +688,9 @@ if __name__ == '__main__':
         extract_js_loss(*args.js_loss)
     if args.js_step:
         extract_js_step(args.js_step)
+    if args.paper:
+        paper(args.paper)
+        raise SystemExit
     for f in (fig_speed, fig_metrics, fig_smoothed, fig_power, fig_cost, fig_paths, fig_level_paths,  # both decks
               fig_metrics_short, fig_smoothed_short, fig_cost_curves, fig_paths_loss, fig_landscape,  # the new deck only
               fig_js_paths):  # the talk
