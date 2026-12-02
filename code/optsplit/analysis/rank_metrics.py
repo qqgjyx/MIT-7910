@@ -164,11 +164,12 @@ def rank(runs, refs, levels, cache):
     res = {}
     for k in METRICS:
         v = {(o, d): at_loss(pts[by[o, d].id].get(k), levels) for o in opts for d in seeds if (o, d) in by}
-        floor = {o: mean_abs_pairs([v[o, d] for d in seeds]) for o in opts}
-        mean = {o: np.nanmean([v[o, d] for d in seeds], axis=0) for o in opts}
+        own = {o: [v[o, d] for d in seeds if (o, d) in v] for o in opts}  # the replicates each optimizer has
+        floor = {o: mean_abs_pairs(own[o]) for o in opts}
+        mean = {o: np.nanmean(own[o], axis=0) for o in opts}
         pairs = {}
         for a, b in combinations(opts, 2):
-            cross = np.nanmean([np.abs(v[a, d] - v[b, d]) for d in seeds], axis=0)
+            cross = np.nanmean([np.abs(v[a, d] - v[b, d]) for d in seeds if (a, d) in v and (b, d) in v], axis=0)
             pairs[f'{a}-{b}'] = dict(cross=cross, floor=np.fmax(floor[a], floor[b]),
                                      ratio=cross / np.fmax(floor[a], floor[b]))
         res[k] = dict(values=v, mean=mean, floor=floor, pairs=pairs)
