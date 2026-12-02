@@ -76,7 +76,8 @@ def first_step(steps, v, level):
 
 
 def extract_runs(root):
-    """data/runs.json: final validation losses, GPU time per step and to AdamW's final loss, mean curves, the p sweep."""
+    """data/runs.json: final validation losses, GPU time per step and to AdamW's final loss, mean curves, the p sweep
+    (p_sweep: seed d0; p_sweep_orders: each seed, None until it finished)."""
     runs = {'AdamW': 'ts10m_main/adamw_d{d}', 'Muon': 'ts10m_main/muon_d{d}', 'Smoothed Muon': 'ts10m_ce_smooth/smuon_d{d}',
             'LC5': 'ts10m_ce_tt/muon_p-0.3_lc5_d{d}', 'LC8': 'ts10m_ce_tt/muon_p-0.3_lc8_d{d}',
             'LC12': 'ts10m_ce_tt/muon_p-0.3_lc12_d{d}', 'Gram LC': 'ts10m_ce_gram/muon_p-0.3_lcgram_d{d}',
@@ -104,7 +105,7 @@ def extract_runs(root):
     ms = {name: float(np.mean([ms_per_step(f'{p}_d{d}') for d in (0, 1)])) for name, p in timing.items()}
     target = float(curves['AdamW'][0][1][-1])  # AdamW's final validation loss on data order 0
     out = dict(source=f'run logs under {root}', target=target, ms_per_step=ms, final={}, gpu_min={}, mean_curve={},
-               steps_to_adamw_mean={}, p_sweep={})
+               steps_to_adamw_mean={}, p_sweep={}, p_sweep_orders={})
     for name, cs in curves.items():
         out['final'][name] = [float(v[-1]) for _, v in cs]
         if name in ms:
@@ -120,6 +121,8 @@ def extract_runs(root):
             out['steps_to_adamw_mean'][name] = next(s for s, m in grid if m <= adamw_mean)
     for p in ('-1', '-0.75', '-0.5', '-0.3', '-0.1', '0', '0.25', '0.5', '0.75'):
         out['p_sweep'][p] = float(val(f'ts10m_ce_svp/muon_p{p}_lr0.01_d0')[1][-1])
+        cs = [val(f'ts10m_ce_svp/muon_p{p}_lr0.01_d{d}') for d in ORDERS]  # each order; None: not finished
+        out['p_sweep_orders'][p] = [float(v[-1]) if len(s) and s[-1] == 10000 else None for s, v in cs]
     (DATA / 'runs.json').write_text(json.dumps(out, indent=1))
 
 
