@@ -373,15 +373,22 @@ def fig_metrics_all():
 
 
 def fig_power():
-    """Slide 4: final validation loss against the power p (exact SVD, data order 0, learning rate 0.01)."""
+    """Slide 4: final validation loss against the power p (exact SVD, data order 0, learning rate 0.01); in the paper,
+    the mean over the data orders with their range, and AdamW's mean."""
     r = load('runs.json')
-    p = np.array([float(k) for k in r['p_sweep']])
-    v = np.array(list(r['p_sweep'].values()))
+    sweep = {k: np.mean(o) for k, o in r['p_sweep_orders'].items()} if PAPER else r['p_sweep']
+    adamw = np.mean(r['final']['AdamW']) if PAPER else r['final']['AdamW'][0]
+    p = np.array([float(k) for k in sweep])
+    v = np.array(list(sweep.values()))
     top = 1.372
     fig, ax = figure(1000, 560)
-    ax.axhline(r['final']['AdamW'][0], color=ADAMW, lw=2, ls=(0, (4, 3)))
-    ax.text(1.12, r['final']['AdamW'][0], 'AdamW', va='center', fontsize=15, color=ADAMW)
+    ax.axhline(adamw, color=ADAMW, lw=2, ls=(0, (4, 3)))
+    ax.text(1.12, adamw, 'AdamW', va='center', fontsize=15, color=ADAMW)
     ax.plot(p, v, color=INK, lw=1.5, zorder=3)
+    if PAPER:  # range over the data orders, cut at the top
+        o = np.array(list(r['p_sweep_orders'].values()))
+        lo, hi = o.min(1), np.minimum(o.max(1), top)
+        ax.vlines(p[lo < top], lo[lo < top], hi[lo < top], color=INK, lw=1.5, zorder=3)
     ax.plot(p[v < top], v[v < top], 'o', ms=9, color=INK, mec='white', mew=1.5, zorder=4)
     for x, y in zip(p[v >= top], v[v >= top]):  # off the top: an arrow and the value
         ax.annotate('', (x, top + 0.003), (x, top - 0.006), arrowprops=dict(arrowstyle='-|>', color=INK, lw=1.5),
@@ -390,7 +397,7 @@ def fig_power():
     best = np.argmin(v)
     ax.plot(p[best], v[best], 'o', ms=14, color=INK, mec='white', mew=1.5, zorder=5)
     ax.text(p[best] - 0.07, v[best], f'p = −0.3:  {v[best]:.4f}', ha='right', va='center', fontsize=15, color=INK)
-    ax.text(0.07, r['p_sweep']['0'], f'p = 0 (Muon):  {r["p_sweep"]["0"]:.4f}', va='center', fontsize=15, color=INK)
+    ax.text(0.07, sweep['0'], f'p = 0 (Muon):  {sweep["0"]:.4f}', va='center', fontsize=15, color=INK)
     ax.set(xlim=(-1.08, 1.08), ylim=(1.293, top), xlabel='power p applied to the singular values',
            ylabel='final validation loss')
     ax.set_xticks([-1, -0.5, 0, 0.5, 1], ['−1', '−0.5', '0\nMuon', '0.5', '1\nmomentum\nas it is'])
