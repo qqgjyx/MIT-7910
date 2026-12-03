@@ -642,6 +642,7 @@ def fig_landscape():
     the 20-point constant-loss path (level_paths.pdf Fig. 1a and c); means over the pairs of a group (band: range)."""
     lv = load('level_paths.json')['levels']
     style = {'adamw-muon': (INK, 'AdamW vs Muon'), 'adamw': (ADAMW, 'two AdamW runs'), 'muon': (MUON, 'two Muon runs')}
+    x = [r['step'] / 100 if PAPER else i for i, r in enumerate(lv)]  # paper: linear in % of AdamW's run
     fig, axes = figure(1392, 520, ncols=3, gridspec_kw=dict(wspace=0.3))
     panels = (('rise', 1, 'Barrier on the straight line (nats)'), ('path', 100, 'Detour of a constant-loss path (%)'),
               ('length', 1, 'Length of that path in weights'))
@@ -649,12 +650,16 @@ def fig_landscape():
         for g, (c, name) in style.items():
             idx = [i for i, r in enumerate(lv) if r.get(key, {}).get(g)]
             y = [scale * np.array(lv[i][key][g]) for i in idx]  # the number of pairs can differ between levels
-            ax.plot(idx, [v.mean() for v in y], color=c, lw=2.8 if g == 'adamw-muon' else 2, marker='o', ms=8,
+            ax.plot([x[i] for i in idx], [v.mean() for v in y], color=c, lw=2.8 if g == 'adamw-muon' else 2, marker='o', ms=8,
                     mec='white', mew=1, label=pair_label(lv, g, name, 'path', 'paths') if ax is axes[0] else None)
-            ax.fill_between(idx, [v.min() for v in y], [v.max() for v in y], color=c, alpha=0.12, lw=0)
+            ax.fill_between([x[i] for i in idx], [v.min() for v in y], [v.max() for v in y], color=c, alpha=0.12, lw=0)
         ax.set_title(title, loc='left', fontsize=15, color=TEXT, pad=12)
-        ax.set_xticks(range(len(lv)), [f'{round(r["step"] / 100)}%' for r in lv], fontsize=12)
-        ax.set_xlim(-0.4, len(lv) - 0.6)
+        if PAPER:
+            ax.set_xticks([0, 25, 50, 75, 100], ['0%', '25%', '50%', '75%', '100%'], fontsize=12)
+            ax.set_xlim(-3, 103)
+        else:
+            ax.set_xticks(range(len(lv)), [f'{round(r["step"] / 100)}%' for r in lv], fontsize=12)
+            ax.set_xlim(-0.4, len(lv) - 0.6)
     axes[0].set_ylim(0, None)
     axes[1].set_yscale('log')
     axes[1].set_yticks([0.01, 0.1, 1, 10], ['0.01', '0.1', '1', '10'])
