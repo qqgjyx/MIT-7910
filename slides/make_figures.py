@@ -127,7 +127,7 @@ def extract_runs(root):
 
 
 def extract_metrics(path, level=1.81):
-    """data/metrics.json: each metric on data orders 0-2 at training loss `level`, as metric_ratios.values."""
+    """data/metrics.json: each metric on every data order at training loss `level`, as metric_ratios.values."""
     m = json.loads(Path(path).read_text())
     L = min(m['levels'], key=lambda x: abs(x - level))
 
