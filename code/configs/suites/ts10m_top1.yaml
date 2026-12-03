@@ -1,0 +1,25 @@
+# Top-1 Damped Muon (optsplit/optim/top1.py) against Muon: the update of each hidden matrix is halved along the top
+# singular direction of its Nesterov momentum and rescaled to its norm. Cross-entropy, the learning rates of
+# ts10m_main (Muon 0.01, its AdamW part 2e-3), data order 0, no Hessian or loss-change measurements.
+# - muon_d0: plain Muon.
+# - top1_a0.5_d0: damped from the first step, the direction tracked per matrix (QR).
+# - top1b_from2k_d0: plain Muon for the first 2000 steps, then damped, the direction tracked batched over the
+#   matrices of each shape.
+# Final validation loss (val_loss of the last eval record in metrics.jsonl), in this order, on FASRC Cannon (A100,
+# bfloat16): 1.3082952, 1.3047158, 1.3085020.
+suite: ts10m_top1
+base: ../base/tinystories_10m.yaml
+overrides:
+  optimizer: muon
+  train.loss: ce
+  optim.muon.lr: 0.01
+  optim.muon.adam_lr: 2.0e-3
+  measure.hessian: false
+  measure.delta_loss: false
+  log.ckpt_steps: {every: 1000, geometric: 0}
+runs:
+  - {train.data_seed: 0, name: "muon_d{train.data_seed}"}
+  - {optim.muon.damp.alpha: 0.5, optim.muon.damp.batched: false, train.data_seed: 0,
+     name: "top1_a{optim.muon.damp.alpha}_d{train.data_seed}"}
+  - {optim.muon.damp.alpha: 0.5, optim.muon.damp.start: 2000, train.data_seed: 0,
+     name: "top1b_from2k_d{train.data_seed}"}

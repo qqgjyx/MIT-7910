@@ -23,6 +23,12 @@ Jastrzebski et al. (2020) as a check of the pipeline. Interfaces and file format
 | `scripts/launch.py`, `slurm/` | submit suites as Slurm arrays on ORCD (`mit_normal_gpu` or `mit_preemptable`) or FAS RC Cannon |
 | `tests/` | unit tests (CPU): `python -m pytest tests -q` |
 
+Top-1 Damped Muon lives in `optsplit/optim/top1.py`: Muon's update of each hidden matrix is scaled by `alpha`
+along the top singular direction of its Nesterov momentum, then rescaled to its norm. The config key is
+`optim.muon.damp`: `null` (the default) is plain Muon, `{alpha: 0.5, start: 0, iters: 2, batched: true}` damps
+from optimizer step `start + 1` on. The suite `configs/suites/ts10m_top1.yaml` runs it against Muon, and
+`tests/test_top1.py` checks it.
+
 ## Setup on ORCD (once)
 
 ```bash

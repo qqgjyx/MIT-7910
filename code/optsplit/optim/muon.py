@@ -3,9 +3,12 @@
 Only the single-device optimizer with auxiliary AdamW is kept. One change: `muon_update` no longer
 overwrites `grad` in place (upstream does `grad.lerp_`), so a shadow optimizer or ghost stepping after Muon on
 the same gradients sees them unchanged. Added, as ablations (DESIGN.md): `orthogonalize=False` and `sv_power=p`.
+Added: the group option `damp` (Top-1 damping, top1.py).
 """
 
 import torch
+
+from . import top1
 
 
 def zeropower_via_newtonschulz5(G, steps: int):
@@ -61,8 +64,9 @@ class SingleDeviceMuonWithAuxAdam(torch.optim.Optimizer):
                 group["weight_decay"] = group.get("weight_decay", 0)
                 group["orthogonalize"] = group.get("orthogonalize", True)
                 group["sv_power"] = group.get("sv_power", None)
+                group["damp"] = top1.options(group.get("damp", None))
                 assert set(group.keys()) == set(["params", "lr", "momentum", "weight_decay", "use_muon",
-                                                 "orthogonalize", "sv_power"])
+                                                 "orthogonalize", "sv_power", "damp"])
             else:
                 group["lr"] = group.get("lr", 3e-4)
                 group["betas"] = group.get("betas", (0.9, 0.95))
@@ -80,6 +84,20 @@ class SingleDeviceMuonWithAuxAdam(torch.optim.Optimizer):
 
         for group in self.param_groups:
             if group["use_muon"]:
+                if top1.active(group):  # Top-1 damping: every update of the group first, then damped and applied
+                    updates = []
+                    for p in group["params"]:
+                        if p.grad is None:
+                            p.grad = torch.zeros_like(p)
+                        state = self.state[p]
+                        if len(state) == 0:
+                            state["momentum_buffer"] = torch.zeros_like(p)
+                        updates.append(muon_update(p.grad, state["momentum_buffer"], beta=group["momentum"],
+                                                   orthogonalize=group["orthogonalize"], sv_power=group["sv_power"]))
+                    for p, update in zip(group["params"], top1.damp_group(self, group, updates)):
+                        p.mul_(1 - group["lr"] * group["weight_decay"])
+                        p.add_(update.reshape(p.shape), alpha=-group["lr"])
+                    continue
                 for p in group["params"]:
                     if p.grad is None:
                         p.grad = torch.zeros_like(p)
