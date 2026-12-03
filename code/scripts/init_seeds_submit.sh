@@ -10,8 +10,7 @@
 #   PARTS=orders bash scripts/init_seeds_submit.sh    # one part only
 # Jobs start as GPU slots free (2 mit_normal_gpu, 4 mit_preemptable per user), in the order of their nice values (NICE,
 # default 0, then +50 per group): in each part the exact-SVD runs (3 per GPU, about 4.4 h a task on an L40S) first.
-# Any GPU type (no time per step of these runs is reported), except the level-path reruns (L40S, as level_paths.sbatch
-# requires); nodes in analysis/init_seeds/exclude.txt (failed CUDA init, MIG, slow GPU types) are avoided. Preempted or
+# Any GPU type (no time per step of these runs is reported); nodes in analysis/init_seeds/exclude.txt (failed CUDA init, MIG, slow GPU types) are avoided. Preempted or
 # timed-out jobs requeue and resume (latest.pt, the bands' saved stages).
 # Afterwards, on CPUs: scripts/init_seeds_eval.sh. Job ids and logs: $OPTSPLIT_ROOT/analysis/init_seeds/logs/.
 set -eo pipefail
@@ -85,7 +84,8 @@ PY
     fi
     NICE=$((NICE + 50))
     for s in $SEEDS; do  # the level-path reruns, 4 per L40S, then their paths on the same GPU
-        TRAIN=1 lp $s lp_i${s}_train -p mit_preemptable --gres=gpu:l40s:1 -t 48:00:00
+        id=$(TRAIN=1 lp $s lp_i${s}_train -p mit_preemptable --gres=gpu:1 -t 48:00:00)
+        scontrol update JobId=$id TresPerNode=gres/gpu:1
     done
     NICE=$((NICE + 50))
     T=$(array $S/ts10m_init_traj.yaml --partition preemptable --per-gpu 2 --cpus 4 --mem 24G --time 1:30:00)

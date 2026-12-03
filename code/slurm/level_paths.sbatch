@@ -8,7 +8,8 @@
 #SBATCH --signal=B:TERM@120
 # Constant-loss paths (results/level_paths.tex) on one GPU. Several jobs share the work through lock files, and a job
 # can be requeued or resubmitted (outputs that exist are skipped):
-#   - TRAIN=1 (on L40S only, like ts10m_main: --gres=gpu:l40s:1): the ts10m_level_paths reruns (configs written by
+#   - TRAIN=1 (for the default LP_SUITE, reruns of ts10m_main, on L40S only like ts10m_main: --gres=gpu:l40s:1;
+#     another LP_SUITE trains on any GPU): the ts10m_level_paths reruns (configs written by
 #     launch.py --dry-run), all four at once; then the losses of their checkpoints, the levels (select.json) and the
 #     deletion of the unselected checkpoints;
 #   - meanwhile WORKERS processes (default by GPU memory) of `level_paths work`, which take the profiles, bands and
@@ -44,7 +45,9 @@ MINTIER=${MINTIER:-1}
 RUNS=${RUNS:-adamw_d0 adamw_d1 muon_d0 muon_d1}
 LOSSES=${LOSSES:-$A/losses_rerun.json}
 TRAIN=${TRAIN:-0}
-if [ "$TRAIN" = 1 ] && [[ "$GPU" != *L40S* ]]; then echo "training runs only on L40S"; TRAIN=0; fi
+if [ "$TRAIN" = 1 ] && [ "$LP_SUITE" = ts10m_level_paths ] && [[ "$GPU" != *L40S* ]]; then
+    echo "the reruns of ts10m_main train only on L40S"; TRAIN=0
+fi
 LP="python -m optsplit.analysis.level_paths --chunk 64"
 echo "GPU $GPU, workers $WORKERS, max tier $MAXTIER, train $TRAIN"
 set -x
