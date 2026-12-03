@@ -28,7 +28,7 @@
 \maketitle
 \vspace{-0.8em}
 
-\paragraph{Does a negative power $p$ help under cross-entropy?} Slightly when runs are compared at equal steps; not at equal GPU time. At Muon's learning rate (0.01), $p=-0.3$ gives the lowest final validation loss, 1.3002 against 1.3049 for standard Muon (\cref{tab:negp}). It wins on all three data orders tried (mean 1.3027 against 1.3086; \cref{fig:loss}), though its smallest gain, 0.0015, is within noise: Muon's final loss has a standard deviation of 0.0033 over five data orders. At half the rate, the best power is $p=-0.1$. An exact SVD makes each step about 10 times slower than Muon's, and its cheap approximations take longer than Muon, on average, to reach AdamW's final loss in GPU time (\cref{tab:lc,fig:lc}).
+\paragraph{Does a negative power $p$ help under cross-entropy?} Slightly when runs are compared at equal steps; not at equal GPU time. At Muon's learning rate (0.01), $p=-0.3$ gives the lowest final validation loss, 1.3002 against 1.3049 for standard Muon (\cref{tab:negp}). Over the five data orders it is the best of the nine powers on every order (mean 1.3037; next $p=-0.1$, 1.3081) and beats Muon on every order (mean 1.3086; \cref{fig:loss}), though its smallest gain, 0.0015, is within noise: Muon's final loss has a standard deviation of 0.0033 over the five orders. At half the rate, the best power is $p=-0.1$. An exact SVD makes each step about 10 times slower than Muon's, and its cheap approximations take longer than Muon, on average, to reach AdamW's final loss in GPU time (\cref{tab:lc,fig:lc}).
 
 \paragraph{What $p$ is.} We take the SVD $U\,\mathrm{diag}(s)\,V^\top$ of Muon's momentum matrix and update the weights by $U\,\mathrm{diag}(s^p)\,V^\top$, rescaled to the Frobenius norm of the $p=0$ update. $p=0$ is Muon with exact orthogonalization (standard Muon approximates it by a Newton--Schulz iteration); $p<0$ gives the largest steps to the directions where the momentum is smallest. For $p<0$, $s$ is first divided by its largest value, and ratios below $10^{-6}$ are set to $10^{-6}$.
 
@@ -71,27 +71,28 @@ AdamW (rate 0.002) & 1438 & 32.9 & 7.95 & 10000 & 17.9 & -- & 1.3391 & -- \\
 
 \paragraph{Paths.} We compared each run with standard Muon on the same data order by the Jensen--Shannon divergence between their next-token predictions on held-out text. For $-0.3\le p\le0.25$, a run stays closer to Muon than AdamW does, at equal step and at equal training loss (at loss 1.81: 0.079 bits for $p=-0.3$, 0.122 for AdamW).
 
-\paragraph{A cheaper update (LC).} LC$k$ approximates the $p=-0.3$ update by a weighted sum of the first $k$ Newton--Schulz iterates (3 matrix products each; Muon uses 5), with weights fitted for $p=-0.3$. LC12 matches the exact update (mean final loss 1.3020 against 1.3027) at about 1.22 times Muon's time per step (\cref{tab:lc}). Muon reaches 1.3391 first in GPU time: 13.9 minutes on average, against 14.2 for LC6, 14.4 for LC5 and 14.7 for Gram LC (each over its finished data orders; \cref{tab:gram} and \cref{fig:lc}, bottom row). LC12 with its schedule shrunk to 7391 steps (Muon's GPU time under an earlier timing, 90\% of it now) ends at 1.3337, far behind Muon's 1.3086.
+\paragraph{A cheaper update (LC).} LC$k$ approximates the $p=-0.3$ update by a weighted sum of the first $k$ Newton--Schulz iterates (3 matrix products each; Muon uses 5), with weights fitted for $p=-0.3$. LC12 matches the exact update (mean final loss over five data orders 1.3031 against 1.3037) at about 1.22 times Muon's time per step (\cref{tab:lc}). Muon reaches 1.3391 first in GPU time: 13.9 minutes on average, against 14.2 for LC6, 14.4 for LC5 and 14.7 for Gram LC (each over its finished data orders; \cref{tab:gram} and \cref{fig:lc}, bottom row). LC12 with its schedule shrunk to 7391 steps (Muon's GPU time under an earlier timing, 90\% of it now) ends at 1.3329 on average over five data orders, far behind Muon's 1.3086.
 
 \begin{table}[H]
 \centering
 \small
-\caption{Cheaper updates at $p=-0.3$, rate 0.01, data orders 0--2. Error: median relative distance $\|Z-E\|_F/\|E\|_F$ between the update $Z$ and the exact one $E$; GPU minutes to Muon's final loss on the same data order, and to 1.3391 (mean over d0--d2).}
+\caption{Cheaper updates at $p=-0.3$, rate 0.01, data orders 0--4 (LC6: 0--2; --: not run). Error: median relative distance $\|Z-E\|_F/\|E\|_F$ between the update $Z$ and the exact one $E$; GPU minutes to Muon's final loss on the same data order, and to 1.3391 (mean over the orders run).}
 \label{tab:lc}
-\setlength{\tabcolsep}{2.8pt}
-\begin{tabular}{l ccc cccc ccc c}
+\footnotesize
+\setlength{\tabcolsep}{1.7pt}
+\begin{tabular}{l ccc cccccc ccccc c}
 \toprule
- & matrix & ms per & & \multicolumn{4}{c}{final val.\ loss} & \multicolumn{3}{c}{GPU minutes to Muon's loss} & GPU min.\ to \\
-method & products & step & error & d0 & d1 & d2 & mean & d0 & d1 & d2 & 1.3391 \\
+ & matrix & ms per & & \multicolumn{6}{c}{final val.\ loss} & \multicolumn{5}{c}{GPU minutes to Muon's loss} & GPU min.\ to \\
+method & products & step & error & d0 & d1 & d2 & d3 & d4 & mean & d0 & d1 & d2 & d3 & d4 & 1.3391 \\
 \midrule
-exact SVD & -- & 1081 & 0.000 & 1.3002 & 1.3055 & 1.3023 & 1.3027 & 166 & 175 & 158 & 132.8 \\
-LC12 & 36 & 134 & 0.044 & 1.3006 & 1.3032 & 1.3021 & \textbf{1.3020} & 20.5 & 20.9 & 19.5 & 16.4 \\
-LC8  & 24 & 125 & 0.409 & 1.3024 & 1.3021 & 1.3067 & 1.3037 & 20.5 & 19.8 & 19.2 & 15.5 \\
-LC6  & 18 & 113 & 0.570 & 1.3080 & 1.3066 & 1.3073 & 1.3073 & never & 18.7 & \textbf{17.3} & 14.2 \\
-LC5  & 15 & 112 & 0.696 & 1.3108 & 1.3092 & 1.3126 & 1.3109 & never & never & 18.2 & 14.4 \\
-LC12, 7,391 steps & 36 & 134 & 0.044 & 1.3351 & 1.3331 & 1.3330 & 1.3337 & never & never & never & 15.6 \\
+exact SVD & -- & 1081 & 0.000 & 1.3002 & 1.3055 & 1.3023 & 1.3056 & 1.3051 & 1.3037 & 166 & 175 & 158 & 172 & 173 & 134.5 \\
+LC12 & 36 & 134 & 0.044 & 1.3006 & 1.3032 & 1.3021 & 1.3087 & 1.3007 & \textbf{1.3031} & 20.5 & 20.9 & 19.5 & never & 20.8 & 16.5 \\
+LC8  & 24 & 125 & 0.409 & 1.3024 & 1.3021 & 1.3067 & 1.3039 & 1.3048 & 1.3040 & 20.5 & 19.8 & 19.2 & 18.9 & 19.9 & 15.5 \\
+LC6  & 18 & 113 & 0.570 & 1.3080 & 1.3066 & 1.3073 & -- & -- & 1.3073 & never & 18.7 & \textbf{17.3} & -- & -- & 14.2 \\
+LC5  & 15 & 112 & 0.696 & 1.3108 & 1.3092 & 1.3126 & 1.3110 & 1.3074 & 1.3102 & never & never & 18.2 & never & 18.4 & 14.4 \\
+LC12, 7,391 steps & 36 & 134 & 0.044 & 1.3351 & 1.3331 & 1.3330 & 1.3306 & 1.3325 & 1.3329 & never & never & never & never & never & 15.4 \\
 \midrule
-Muon (Newton--Schulz) & 15 & 110 & -- & 1.3049 & 1.3070 & 1.3138 & 1.3086 & \textbf{18.3} & \textbf{18.3} & 17.7 & \textbf{13.9} \\
+Muon (Newton--Schulz) & 15 & 110 & -- & 1.3049 & 1.3070 & 1.3138 & 1.3084 & 1.3090 & 1.3086 & \textbf{18.3} & \textbf{18.3} & 17.7 & \textbf{18.3} & \textbf{18.3} & \textbf{13.9} \\
 \bottomrule
 \end{tabular}
 \end{table}
