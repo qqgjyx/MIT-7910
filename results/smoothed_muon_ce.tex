@@ -46,8 +46,8 @@ to Muon's (Jensen--Shannon divergence 0.049 at the end) than AdamW's are (0.058)
 (the share of MLP units with a positive input) are Muon's. At equal training loss, no
 prediction metric differs between any two optimizers by more than its spread over data orders. (3)~Besides the update
 itself (9\% shorter than Muon's, and less aligned with the negative gradient), only the curvature differs from
-Muon's by more than 5\%. From step 1500 on, the Hessian trace is 5 to 9\% below Muon's. The top Hessian eigenvalue is
-above Muon's early in training (by 16\% at training loss 1.81) and 8 to 13\% below it from step 5000 on. (4)~In runs
+Muon's by more than 5\%. From step 1500 on, the Hessian trace is 5 to 11\% below Muon's. The top Hessian eigenvalue is
+above Muon's early in training (by 17\% at training loss 1.81) and 10 to 17\% below it from step 5000 on. (4)~In runs
 that switch between AdamW and smoothed Muon mid-training, in either direction, the final weights depend on the
 switching step as they do for switches between AdamW and Muon. Switches between Muon and smoothed Muon bring the
 cosine to the new optimizer's level and move the curvature partly; the weight spectra and the share of active MLP
@@ -134,40 +134,40 @@ That step offset, not a real difference, causes the spikes. In (a), each smoothe
 training, in five groups (\cref{app:metrics} defines them; \cref{tab:app-am,tab:app-sgd} give all values at training
 loss 1.81, and \cref{tab:app-curv} the curvature over training). \Cref{fig:rank} shows two ratios at training loss
 1.81, for the nine metrics of the CE report's ranking figure: AdamW/Muon and
-smoothed Muon/Muon, on data orders 0--2. A green point at 1 means ``as Muon''; a green point on the black one means
+smoothed Muon/Muon, on data orders 0--4. A green point at 1 means ``as Muon''; a green point on the black one means
 ``as AdamW''.
 
 \begin{figure}[H]
 \centering
 \includegraphics{ts10m_smooth/ranking.pdf}
-\caption{Ratios to Muon at training loss 1.81, for selected metrics; three data orders each; bars: range across data
-orders. Smoothed Muon's $\lambda_{\max}$ ratio (1.16) is above 1 because its high initial curvature decays more slowly;
-from step 5000 on its $\lambda_{\max}$ is 8 to 13\% below Muon's (\cref{tab:app-curv}).}
+\caption{Ratios to Muon at training loss 1.81, for selected metrics; five data orders each; bars: range across data
+orders. Smoothed Muon's $\lambda_{\max}$ ratio (1.19) is above 1 because its high initial curvature decays more slowly;
+from step 5000 on its $\lambda_{\max}$ is 10 to 17\% below Muon's (\cref{tab:app-curv}).}
 \label{fig:rank}
 \end{figure}
 
-Smoothed Muon reaches training loss 1.81 near step 900. Values below are means over data orders 0--2 at
+Smoothed Muon reaches training loss 1.81 near step 900. Values below are means over data orders 0--4 at
 that loss, with Muon's and AdamW's in parentheses, unless a step is given.
 
 \begin{itemize}
-\item \emph{Weights $W$: Muon's.} The stable rank is 85.9 (Muon 86.2, AdamW 33.0), the effective rank 324 (325, 272),
-the spectral norm 3.03 (2.95, 5.39) and $\sigma_1/\sigma_{\rm median}$ 2.68 (2.68, 8.01). The distance from the initialization
-is 2.2 times the initial norm (2.2, 2.2). At the end of training the stable rank is still Muon's: 75 (75, 41).
+\item \emph{Weights $W$: Muon's.} The stable rank is 86.0 (Muon 86.5, AdamW 33.2), the effective rank 325 (325, 272),
+the spectral norm 3.01 (2.93, 5.39) and $\sigma_1/\sigma_{\rm median}$ 2.68 (2.68, 7.98). The distance from the initialization
+is 2.2 times the initial norm (2.1, 2.2). At the end of training the stable rank is still Muon's: 75 (75, 41).
 \item \emph{One-step updates $\Delta\theta$.} The cosine between consecutive steps is AdamW's, as chosen: 0.883
-(0.738, 0.883). It stays close to AdamW's: at step 9000 it is 0.888 (0.758, 0.898). The stable rank of $\Delta W$ is
-Muon's, 219 (220, 17). The step is 9\% shorter than under the other two: $\|\Delta\theta\|/\|\theta\|$ is
-$5.96\cdot10^{-3}$ ($6.53\cdot10^{-3}$, $6.56\cdot10^{-3}$). It also points less along the negative gradient: their
-cosine is 0.157 (0.217, 0.244).
+(0.739, 0.884). It stays close to AdamW's: at step 9000 it is 0.889 (0.760, 0.900). The stable rank of $\Delta W$ is
+Muon's, 219 (219, 17). The step is 9\% shorter than under the other two: $\|\Delta\theta\|/\|\theta\|$ is
+$5.98\cdot10^{-3}$ ($6.54\cdot10^{-3}$, $6.55\cdot10^{-3}$). It also points less along the negative gradient: their
+cosine is 0.157 (0.215, 0.243).
 \item \emph{Loss curvature (Hessian $H$; \cref{tab:app-curv}).} Every run starts with a phase of high curvature, which
 lasts longer under smoothed Muon. Its top Hessian eigenvalue $\lambda_{\max}$ falls below 20 by step 500, Muon's by
-step 300. So at loss 1.81 its $\lambda_{\max}$, 16.6, is above Muon's (14.3) and even farther from AdamW's (6.2). From step 5000
-on, it is 8 to 13\% below Muon's, and the ranges over data orders separate: at the end it is 20.0 (22.1, 8.7). The
-trace $\operatorname{tr}H$ is below Muon's from step 500 on, with separate ranges: by 5\% at loss 1.81, where it is
-2640 (2770, 1400), and by 5 to 9\% from step 1500 on. AdamW's trace is far below Muon's in mid-training (1070 against
-1420 at step 4000), then climbs back towards Muon's. So from step 8000 on, the ranges of smoothed Muon and AdamW
-overlap: at the end the trace is 1825 (1991, 1880).
+step 300. So at loss 1.81 its $\lambda_{\max}$, 16.8, is above Muon's (14.3) and even farther from AdamW's (6.1). From step 5000
+on, it is 10 to 17\% below Muon's, and the ranges over data orders separate: at the end it is 19.9 (22.1, 8.3). The
+trace $\operatorname{tr}H$ is below Muon's from step 500 on: by 5\% at loss 1.81, where it is 2630 (2780, 1410), and
+by 5 to 11\% from step 1500 on, with separate ranges from step 4000 on. AdamW's trace is far below Muon's in
+mid-training (1080 against 1410 at step 4000), then climbs back towards Muon's. So from step 8000 on, the ranges of
+smoothed Muon and AdamW overlap: at the end the trace is 1805 (1995, 1858).
 \item \emph{Internal activations: Muon's.} 21\% of the MLP units are active, that is, have a positive input (22\%,
-12\%). The attention entropy is 2.78 nats (2.79, 2.51).
+12\%). The attention entropy is 2.78 nats (2.80, 2.50).
 \item \emph{Predictions: no differences.} For every prediction metric, the ranges of the ratios smoothed Muon/Muon
 and AdamW/Muon contain 1 (\cref{tab:app-am}).
 \end{itemize}
