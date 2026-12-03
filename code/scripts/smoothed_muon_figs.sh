@@ -12,6 +12,8 @@
 #           directions that have runs are drawn; none: no swap figure); MAX_FORK: last fork step drawn (default all)
 #   XTICKS  labelled ticks of the ratio axis of Fig 2
 #   ORDERS  data orders of the smoothed-Muon runs in Fig 1 (glob; default all, e.g. [012] while d3-d4 are not run)
+#   TRIPLES the runs with the checkpoint triples, for Fig 2 and the tables (globs; default "$TRAJ/*_d[012]
+#           $SMOOTH/smuon_d[012]")
 #   the others as in checkpoint_figs.sh
 # The CE version (results/smoothed_muon_ce.tex):
 #   TAG=ts10m_ce_smooth MAIN=ts10m_main TRAJ=ts10m_traj SMOOTH=ts10m_ce_smooth SGD=ts10m_traj
@@ -41,6 +43,7 @@ THIN=${THIN:-0.1}
 XTICKS=${XTICKS:-0.2 0.5 1 2 5}
 MAX_FORK=${MAX_FORK:-}
 ORDERS=${ORDERS:-*}
+TRIPLES=${TRIPLES:-"$TRAJ/*_d[012] $SMOOTH/smuon_d[012]"}
 OUT=$OPTSPLIT_ROOT/analysis/$TAG
 F=$OUT/figures
 mkdir -p "$F"
@@ -56,12 +59,12 @@ python -m optsplit.analysis.plots divergence --runs-a "$MAIN/adamw_d*" --runs-b 
     --linear-steps --max-loss "$MAX_LOSS" --pairs --log-offset "$OFFSET" --loss-ticks $TICKS --labels --traj-room 0.5 \
     --val-runs "$MAIN/adamw_d*" "$MAIN/muon_d*" "$SMOOTH/smuon_d$ORDERS" --out "$F" --name divergence_umap.pdf
 # Fig 2 and the tables: metrics at equal training loss, without SGD (rank/) and with it (rank_sgd/; rank/ if SGD=TRAJ)
-python -m optsplit.analysis.rank_metrics "$TRAJ/*_d[012]" "$SMOOTH/smuon_d[012]" --max-loss "$MAX_LOSS" \
+python -m optsplit.analysis.rank_metrics $TRIPLES --max-loss "$MAX_LOSS" \
     --loss-offset "$OFFSET" --report "$LEVEL" --out "$OUT/rank" > "$OUT/rank.txt"
 RANK_SGD=$OUT/rank
 if [ "$SGD" != "$TRAJ" ]; then
     RANK_SGD=$OUT/rank_sgd
-    python -m optsplit.analysis.rank_metrics "$TRAJ/*_d[012]" "$SMOOTH/smuon_d[012]" "$SGD/*" \
+    python -m optsplit.analysis.rank_metrics $TRIPLES "$SGD/*" \
         --max-loss "$MAX_LOSS_SGD" --loss-offset "$OFFSET" --report "$LEVEL_SGD" --out "$RANK_SGD" > "$RANK_SGD.txt"
 fi
 python -m optsplit.analysis.ckpt_figs ranking --metrics "$OUT/rank/metrics.json" --pairs adamw/muon smuon/muon \
