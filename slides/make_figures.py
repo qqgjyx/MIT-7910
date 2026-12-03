@@ -140,9 +140,8 @@ def extract_metrics(path, level=1.81):
         j = next(j for j in range(len(loss) - 1) if loss[j + 1] <= L <= loss[j])
         return val[j] + (loss[j] - L) / (loss[j] - loss[j + 1]) * (val[j + 1] - val[j])
 
-    keys = ('stable_rank', 'spectral', 'sv_spread', 'update_align', 'lambda_max', 'hess_trace', 'mlp_active', 'acc')
     out = dict(source=str(path), level=L, values={})
-    for k in keys:
+    for k in m['metrics']:  # all 32 metrics
         for rid, pts in sorted(m['metrics'][k]['points'].items()):
             opt = rid.split('/')[1].split('_d')[0]
             if opt != 'sgd':
