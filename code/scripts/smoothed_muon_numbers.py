@@ -17,6 +17,9 @@ SM = os.environ.get('SMOOTH', 'ts10m_ce_smooth')
 R = {'adamw': load_runs(['ts10m_main/adamw_d*']), 'muon': load_runs(['ts10m_main/muon_d*']),
      'smuon': load_runs([f"{SM}/smuon_d{os.environ.get('ORDERS', '*')}"])}
 by = {o: {r.cfg.train.data_seed: r for r in rs} for o, rs in R.items()}
+# runs with the checkpoint triples (traj_metrics): smoothed Muon d3-d4 are reruns in ts10m_ce_smooth_traj
+TRAJ = {o: glob.glob(f'{ROOT}ts10m_traj/{o}_d*/traj_metrics') for o in ('adamw', 'muon')}
+TRAJ['smuon'] = glob.glob(f'{ROOT}{SM}/smuon_d[012]/traj_metrics') + glob.glob(f'{ROOT}ts10m_ce_smooth_traj/smuon_d*/traj_metrics')
 
 print('== validation loss')
 final = {}
@@ -63,17 +66,18 @@ def table(curve, key, xs, title):
 table(step_curve, 'step_a', STEPS, 'step')
 table(loss_curve, 'loss', LOSSES, 'training loss')
 
-print('== curvature over training (traj_metrics), mean +- half-range over d0-2')
+print('== curvature over training (traj_metrics), mean +- half-range over the data orders',
+      {o: len(t) for o, t in TRAJ.items()})
 for k in ('lambda_max', 'hess_trace', 'update_align', 'stable_rank', 'mlp_active'):
     print(k)
-    for o, suite in (('adamw', 'ts10m_traj'), ('muon', 'ts10m_traj'), ('smuon', SM)):
+    for o in TRAJ:
         vals = {}
-        for d in range(3):
-            for f in glob.glob(f'{ROOT}{suite}/{o}_d{d}/traj_metrics/*.json'):
+        for t in TRAJ[o]:
+            for f in glob.glob(f'{t}/*.json'):
                 j = json.load(open(f))
                 if k in j:
                     vals.setdefault(j['step'], []).append(j[k])
-        steps = [s for s in sorted(vals) if len(vals[s]) == 3 and (s % 500 == 0 or s in (25, 50, 100, 150, 200, 250, 300, 400, 600, 800, 1250)) and s > 0]
+        steps = [s for s in sorted(vals) if len(vals[s]) == len(TRAJ[o]) and (s % 500 == 0 or s in (25, 50, 100, 150, 200, 250, 300, 400, 600, 800, 1250)) and s > 0]
         print(f'  {o}: ' + ' '.join(f'{s}:{np.mean(vals[s]):.4g}±{(max(vals[s]) - min(vals[s])) / 2:.2g}' for s in steps))
 
 
@@ -85,13 +89,13 @@ def fmt(m, h):
 print('== curvature table rows (LaTeX): step & lambda_max x3 & trace x3')
 cur = {}
 for k in ('lambda_max', 'hess_trace'):
-    for o, suite in (('adamw', 'ts10m_traj'), ('muon', 'ts10m_traj'), ('smuon', SM)):
-        for d in range(3):
-            for f in glob.glob(f'{ROOT}{suite}/{o}_d{d}/traj_metrics/*.json'):
+    for o in TRAJ:
+        for t in TRAJ[o]:
+            for f in glob.glob(f'{t}/*.json'):
                 j = json.load(open(f))
                 if k in j:
                     cur.setdefault((k, o, j['step']), []).append(j[k])
 for s in (250, 500, 1000, 1500, 2000, 3000, 4000, 5000, 6000, 7000, 8000, 9000, 10000):
     cells = [cur.get((k, o, s), []) for k in ('lambda_max', 'hess_trace') for o in ('adamw', 'muon', 'smuon')]
-    if all(len(c) == 3 for c in cells):
+    if all(len(c) == len(TRAJ[o]) for c, o in zip(cells, ('adamw', 'muon', 'smuon') * 2)):
         print(f'{s} & ' + ' & '.join(fmt(np.mean(c), (max(c) - min(c)) / 2) for c in cells) + ' \\\\')
