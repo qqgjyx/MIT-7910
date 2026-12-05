@@ -65,6 +65,18 @@ def load(name):
     return json.loads((DATA / name).read_text())
 
 
+def with_inits():
+    """runs.json and metrics.json's values with AdamW, Muon and smoothed Muon over the 5 data orders and inits 1-2
+    (7 runs; their 'inits' keys), for the paper's Figs. 1 and 4."""
+    r, m = load('runs.json'), load('metrics.json')
+    i = r['inits']
+    r['mean_curve'] |= i['mean_curve']
+    r['steps_to_adamw_mean'] |= i['steps_to_adamw_mean']
+    r['final'] |= {k: r['final'][k] + i['final'][k][1:] for k in i['mean_curve']}
+    v = {k: {o: x + m['inits']['values'][k][o][1:] for o, x in d.items()} for k, d in m['values'].items()}
+    return r, v
+
+
 # ---------------------------------------------------------------- data
 
 def first_step(steps, v, level):
@@ -241,8 +253,9 @@ def label_right(ax, x, ys, texts, gap, colors, ends=None, **kw):
 
 
 def fig_speed():
-    """Slide 1: validation loss of AdamW and Muon against the step, mean over the five data orders."""
-    r = load('runs.json')
+    """Slide 1: validation loss of AdamW and Muon against the step, mean over the five data orders (paper: and inits
+    1-2)."""
+    r = with_inits()[0] if PAPER else load('runs.json')
     fig, ax = figure(660, 560)
     target = np.mean(r['final']['AdamW'])
     for name, c in (('AdamW', ADAMW), ('Muon', MUON)):
@@ -360,8 +373,8 @@ def fig_smoothed_short():
 
 def fig_metrics_all():
     """Paper: AdamW and smoothed Muon over Muon, steps to AdamW's final loss and every metric of slide 2 (fig_smoothed
-    with the singular-value spread and the accuracy)."""
-    v, r = load('metrics.json')['values'], load('runs.json')
+    with the singular-value spread and the accuracy), over the 5 data orders and inits 1-2."""
+    r, v = with_inits()
     steps = r['steps_to_adamw_mean']
     speed = {o: [steps[n]] for o, n in (('adamw', 'AdamW'), ('muon', 'Muon'), ('smuon', 'Smoothed Muon'))}
     rows = [('Steps to AdamW\'s final loss', speed, '{:,.0f}'), None]
