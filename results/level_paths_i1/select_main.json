@@ -1,0 +1,46 @@
+{
+ "1.309": {
+  "ref": "ts10m_level_paths_i1/adamw_d0:10000",
+  "c": 1.3091179430484772,
+  "pick": {
+   "muon_d0": [
+    "ts10m_level_paths_i1/muon_d0:7500",
+    1.3080292344093323
+   ],
+   "adamw_d1": [
+    "ts10m_level_paths_i1/adamw_d1:10000",
+    1.308908998966217
+   ],
+   "muon_d1": [
+    "ts10m_level_paths_i1/muon_d1:7600",
+    1.3083844184875488
+   ],
+   "adamw_d0": [
+    "ts10m_level_paths_i1/adamw_d0:10000",
+    1.3091179430484772
+   ]
+  },
+  "pairs": {
+   "adamw-muon_d0": [
+    "ts10m_level_paths_i1/adamw_d0:10000",
+    "ts10m_level_paths_i1/muon_d0:7500",
+    0.0010887086391448975
+   ],
+   "adamw-muon_d1": [
+    "ts10m_level_paths_i1/adamw_d1:10000",
+    "ts10m_level_paths_i1/muon_d1:7600",
+    0.0005245804786682129
+   ],
+   "adamw_d0-d1": [
+    "ts10m_level_paths_i1/adamw_d0:10000",
+    "ts10m_level_paths_i1/adamw_d1:10000",
+    0.00020894408226013184
+   ],
+   "muon_d0-d1": [
+    "ts10m_level_paths_i1/muon_d0:7500",
+    "ts10m_level_paths_i1/muon_d1:7600",
+    0.00035518407821655273
+   ]
+  }
+ }
+}

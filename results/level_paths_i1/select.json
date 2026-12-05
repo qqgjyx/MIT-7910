@@ -1,0 +1,310 @@
+{
+ "2.306": {
+  "ref": "ts10m_level_paths_i1/adamw_d0:397",
+  "c": 2.3061622083187103,
+  "pick": {
+   "adamw_d0": [
+    "ts10m_level_paths_i1/adamw_d0:397",
+    2.3061622083187103
+   ],
+   "adamw_d1": [
+    "ts10m_level_paths_i1/adamw_d1:409",
+    2.3051455318927765
+   ],
+   "muon_d0": [
+    "ts10m_level_paths_i1/muon_d0:280",
+    2.303486317396164
+   ],
+   "muon_d1": [
+    "ts10m_level_paths_i1/muon_d1:280",
+    2.303558796644211
+   ]
+  },
+  "pairs": {
+   "adamw-muon_d0": [
+    "ts10m_level_paths_i1/adamw_d0:397",
+    "ts10m_level_paths_i1/muon_d0:280",
+    0.0026758909225463867
+   ],
+   "adamw-muon_d1": [
+    "ts10m_level_paths_i1/adamw_d1:409",
+    "ts10m_level_paths_i1/muon_d1:280",
+    0.0015867352485656738
+   ],
+   "adamw_d0-d1": [
+    "ts10m_level_paths_i1/adamw_d0:397",
+    "ts10m_level_paths_i1/adamw_d1:409",
+    0.0010166764259338379
+   ],
+   "muon_d0-d1": [
+    "ts10m_level_paths_i1/muon_d0:280",
+    "ts10m_level_paths_i1/muon_d1:280",
+    7.2479248046875e-05
+   ]
+  }
+ },
+ "1.456": {
+  "ref": "ts10m_level_paths_i1/adamw_d0:5000",
+  "c": 1.455901488661766,
+  "pick": {
+   "adamw_d0": [
+    "ts10m_level_paths_i1/adamw_d0:5000",
+    1.455901488661766
+   ],
+   "adamw_d1": [
+    "ts10m_level_paths_i1/adamw_d1:5000",
+    1.4555090516805649
+   ],
+   "muon_d0": [
+    "ts10m_level_paths_i1/muon_d0:3400",
+    1.4564956724643707
+   ],
+   "muon_d1": [
+    "ts10m_level_paths_i1/muon_d1:3425",
+    1.4545168727636337
+   ]
+  },
+  "pairs": {
+   "adamw-muon_d0": [
+    "ts10m_level_paths_i1/adamw_d0:5000",
+    "ts10m_level_paths_i1/muon_d0:3400",
+    0.0005941838026046753
+   ],
+   "adamw-muon_d1": [
+    "ts10m_level_paths_i1/adamw_d1:5000",
+    "ts10m_level_paths_i1/muon_d1:3425",
+    0.0009921789169311523
+   ],
+   "adamw_d0-d1": [
+    "ts10m_level_paths_i1/adamw_d0:5000",
+    "ts10m_level_paths_i1/adamw_d1:5000",
+    0.0003924369812011719
+   ],
+   "muon_d0-d1": [
+    "ts10m_level_paths_i1/muon_d0:3400",
+    "ts10m_level_paths_i1/muon_d1:3425",
+    0.0019787997007369995
+   ]
+  }
+ },
+ "1.752": {
+  "ref": "ts10m_level_paths_i1/adamw_d0:1440",
+  "c": 1.7517782300710678,
+  "pick": {
+   "adamw_d0": [
+    "ts10m_level_paths_i1/adamw_d0:1440",
+    1.7517782300710678
+   ],
+   "adamw_d1": [
+    "ts10m_level_paths_i1/adamw_d1:1420",
+    1.750255286693573
+   ],
+   "muon_d0": [
+    "ts10m_level_paths_i1/muon_d0:855",
+    1.7531830221414566
+   ],
+   "muon_d1": [
+    "ts10m_level_paths_i1/muon_d1:870",
+    1.7508009523153305
+   ]
+  },
+  "pairs": {
+   "adamw-muon_d0": [
+    "ts10m_level_paths_i1/adamw_d0:1440",
+    "ts10m_level_paths_i1/muon_d0:855",
+    0.001404792070388794
+   ],
+   "adamw-muon_d1": [
+    "ts10m_level_paths_i1/adamw_d1:1420",
+    "ts10m_level_paths_i1/muon_d1:870",
+    0.0005456656217575073
+   ],
+   "adamw_d0-d1": [
+    "ts10m_level_paths_i1/adamw_d0:1440",
+    "ts10m_level_paths_i1/adamw_d1:1420",
+    0.001522943377494812
+   ],
+   "muon_d0-d1": [
+    "ts10m_level_paths_i1/muon_d0:855",
+    "ts10m_level_paths_i1/muon_d1:870",
+    0.0023820698261260986
+   ]
+  }
+ },
+ "1.548": {
+  "ref": "ts10m_level_paths_i1/adamw_d0:3300",
+  "c": 1.5482388734817505,
+  "pick": {
+   "adamw_d0": [
+    "ts10m_level_paths_i1/adamw_d0:3300",
+    1.5482388734817505
+   ],
+   "adamw_d1": [
+    "ts10m_level_paths_i1/adamw_d1:3200",
+    1.5507168620824814
+   ],
+   "muon_d0": [
+    "ts10m_level_paths_i1/muon_d0:2100",
+    1.5472267866134644
+   ],
+   "muon_d1": [
+    "ts10m_level_paths_i1/muon_d1:2050",
+    1.5521806478500366
+   ]
+  },
+  "pairs": {
+   "adamw-muon_d0": [
+    "ts10m_level_paths_i1/adamw_d0:3300",
+    "ts10m_level_paths_i1/muon_d0:2100",
+    0.0010120868682861328
+   ],
+   "adamw-muon_d1": [
+    "ts10m_level_paths_i1/adamw_d1:3200",
+    "ts10m_level_paths_i1/muon_d1:2050",
+    0.0014637857675552368
+   ],
+   "adamw_d0-d1": [
+    "ts10m_level_paths_i1/adamw_d0:3300",
+    "ts10m_level_paths_i1/adamw_d1:3200",
+    0.002477988600730896
+   ],
+   "muon_d0-d1": [
+    "ts10m_level_paths_i1/muon_d0:2100",
+    "ts10m_level_paths_i1/muon_d1:2050",
+    0.004953861236572266
+   ]
+  }
+ },
+ "1.359": {
+  "ref": "ts10m_level_paths_i1/adamw_d0:7500",
+  "c": 1.3586871474981308,
+  "pick": {
+   "adamw_d0": [
+    "ts10m_level_paths_i1/adamw_d0:7500",
+    1.3586871474981308
+   ],
+   "adamw_d1": [
+    "ts10m_level_paths_i1/adamw_d1:7425",
+    1.3586503863334656
+   ],
+   "muon_d0": [
+    "ts10m_level_paths_i1/muon_d0:5700",
+    1.3584928959608078
+   ],
+   "muon_d1": [
+    "ts10m_level_paths_i1/muon_d1:5725",
+    1.3586873710155487
+   ]
+  },
+  "pairs": {
+   "adamw-muon_d0": [
+    "ts10m_level_paths_i1/adamw_d0:7500",
+    "ts10m_level_paths_i1/muon_d0:5700",
+    0.00019425153732299805
+   ],
+   "adamw-muon_d1": [
+    "ts10m_level_paths_i1/adamw_d1:7425",
+    "ts10m_level_paths_i1/muon_d1:5725",
+    3.698468208312988e-05
+   ],
+   "adamw_d0-d1": [
+    "ts10m_level_paths_i1/adamw_d0:7500",
+    "ts10m_level_paths_i1/adamw_d1:7425",
+    3.676116466522217e-05
+   ],
+   "muon_d0-d1": [
+    "ts10m_level_paths_i1/muon_d0:5700",
+    "ts10m_level_paths_i1/muon_d1:5725",
+    0.00019447505474090576
+   ]
+  }
+ },
+ "2.598": {
+  "ref": "ts10m_level_paths_i1/adamw_d0:272",
+  "c": 2.5984079837799072,
+  "pick": {
+   "adamw_d0": [
+    "ts10m_level_paths_i1/adamw_d0:272",
+    2.5984079837799072
+   ],
+   "adamw_d1": [
+    "ts10m_level_paths_i1/adamw_d1:280",
+    2.598864883184433
+   ],
+   "muon_d0": [
+    "ts10m_level_paths_i1/muon_d0:216",
+    2.5970672965049744
+   ],
+   "muon_d1": [
+    "ts10m_level_paths_i1/muon_d1:216",
+    2.6018528640270233
+   ]
+  },
+  "pairs": {
+   "adamw-muon_d0": [
+    "ts10m_level_paths_i1/adamw_d0:272",
+    "ts10m_level_paths_i1/muon_d0:216",
+    0.0013406872749328613
+   ],
+   "adamw-muon_d1": [
+    "ts10m_level_paths_i1/adamw_d1:280",
+    "ts10m_level_paths_i1/muon_d1:216",
+    0.002987980842590332
+   ],
+   "adamw_d0-d1": [
+    "ts10m_level_paths_i1/adamw_d0:272",
+    "ts10m_level_paths_i1/adamw_d1:280",
+    0.00045689940452575684
+   ],
+   "muon_d0-d1": [
+    "ts10m_level_paths_i1/muon_d0:216",
+    "ts10m_level_paths_i1/muon_d1:216",
+    0.00478556752204895
+   ]
+  }
+ },
+ "2.021": {
+  "ref": "ts10m_level_paths_i1/adamw_d0:680",
+  "c": 2.020827993750572,
+  "pick": {
+   "adamw_d0": [
+    "ts10m_level_paths_i1/adamw_d0:680",
+    2.020827993750572
+   ],
+   "adamw_d1": [
+    "ts10m_level_paths_i1/adamw_d1:686",
+    2.021145135164261
+   ],
+   "muon_d0": [
+    "ts10m_level_paths_i1/muon_d0:417",
+    2.0202932357788086
+   ],
+   "muon_d1": [
+    "ts10m_level_paths_i1/muon_d1:423",
+    2.020653188228607
+   ]
+  },
+  "pairs": {
+   "adamw-muon_d0": [
+    "ts10m_level_paths_i1/adamw_d0:680",
+    "ts10m_level_paths_i1/muon_d0:417",
+    0.0005347579717636108
+   ],
+   "adamw-muon_d1": [
+    "ts10m_level_paths_i1/adamw_d1:686",
+    "ts10m_level_paths_i1/muon_d1:423",
+    0.0004919469356536865
+   ],
+   "adamw_d0-d1": [
+    "ts10m_level_paths_i1/adamw_d0:680",
+    "ts10m_level_paths_i1/adamw_d1:686",
+    0.00031714141368865967
+   ],
+   "muon_d0-d1": [
+    "ts10m_level_paths_i1/muon_d0:417",
+    "ts10m_level_paths_i1/muon_d1:423",
+    0.000359952449798584
+   ]
+  }
+ }
+}
