@@ -28,6 +28,9 @@ Top-1 Damped Muon in the code:
 
 The 124M runs on FineWeb (paper, appendix) use a separate training code that is not in this repository.
 
+We used AI assistants (Claude Code, Gemini) for code, figures and drafts; the paper's appendix "Use of AI tools"
+says how, as the course requires.
+
 ## Literature reviews (Oct 2)
 
 `litreview/` holds one document per project: an annotated literature review, three key papers, and a
