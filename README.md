@@ -6,6 +6,7 @@ MIT 9.520 / 6.7910 Statistical Learning Theory, Fall 2026. Group: Juntang Wang a
 
 | Deliverable | Where |
 |:--|:--|
+| Paper (PDF) | [`paper/top1_damped_muon.pdf`](paper/top1_damped_muon.pdf); the talk's slides: [`paper/slides.pdf`](paper/slides.pdf) |
 | Paper (source) | `overleaf_DampMuon/main.tex` (submodule, [qqgjyx/overleaf_DampMuon](https://github.com/qqgjyx/overleaf_DampMuon)) |
 | Notebook | [`muon_vs_adamw_colab.ipynb`](muon_vs_adamw_colab.ipynb) [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/qqgjyx/MIT-7910/blob/main/muon_vs_adamw_colab.ipynb) |
 | Code | `code/` (setup and usage in `code/README.md`) |
